@@ -35,6 +35,15 @@ function Run([string]$what, [scriptblock]$cmd) {
     if ($LASTEXITCODE -ne 0) { throw "Failed: $what" }
 }
 
+# New subscriptions must "register" each service before first use (MissingSubscriptionRegistration).
+$providers = "Microsoft.ContainerRegistry", "Microsoft.Sql", "Microsoft.Web", "Microsoft.KeyVault",
+             "Microsoft.Insights", "Microsoft.OperationalInsights", "Microsoft.AlertsManagement"
+foreach ($p in $providers) {
+    if ((az provider show -n $p --query registrationState -o tsv) -ne "Registered") {
+        Run "Register $p (can take 1-3 min)" { az provider register -n $p --wait -o none }
+    }
+}
+
 if ((az group exists -n $rg) -ne "true") { Run "Resource group" { az group create -n $rg -l $Location -o none } }
 
 Run "Container registry" { az acr create -g $rg -n $acr -l $Location --sku Basic --admin-enabled true -o none }
