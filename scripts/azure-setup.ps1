@@ -58,7 +58,7 @@ $myIp = (Invoke-RestMethod "https://api.ipify.org")
 Run "SQL firewall: allow this machine ($myIp)" {
     az sql server firewall-rule create -g $rg -s $sqlSrv -n "dev-$env:USERNAME" --start-ip-address $myIp --end-ip-address $myIp -o none
 }
-$dbExists = az sql db show -g $rg -s $sqlSrv -n $db --query name -o tsv 2>$null
+$dbExists = az sql db list -g $rg -s $sqlSrv --query "[?name=='$db'].name" -o tsv
 if (-not $dbExists) {
     Write-Host "==> SQL database (trying the free offer: serverless, auto-pause)" -ForegroundColor Cyan
     az sql db create -g $rg -s $sqlSrv -n $db -e GeneralPurpose -f Gen5 -c 2 --compute-model Serverless `
