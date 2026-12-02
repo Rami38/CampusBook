@@ -12,7 +12,7 @@ az login
 
 `azure-setup.ps1` creates:
 
-1. Resource group `t3-campusbook-rg` (Canada Central)
+1. Resource group `t3-campusbook-rg`; all resources in **France Central** (our Azure for Students subscription blocks Canada Central)
 2. ACR `t3campusbookacr` (Basic, admin user on so App Service can pull)
 3. SQL server `t3-campusbook-sqlsrv` + DB `t3-campusbook-db` (serverless, Azure SQL free offer, auto-pauses when the free limit is reached). Firewall: Azure services + the IP of the machine running the script.
 4. Application Insights `t3-campusbook-insights`

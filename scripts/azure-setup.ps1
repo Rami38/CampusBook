@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Creates every Azure resource from the proposal (section 5) in t3-campusbook-rg, Canada Central.
+  Creates every Azure resource from the proposal (section 5) in t3-campusbook-rg. Region: France Central (Azure for Students only allows norwayeast, francecentral, swedencentral, westus, belgiumcentral).
   Safe to re-run: "create" commands on existing resources just update them.
 
 .EXAMPLE
@@ -14,7 +14,7 @@ param(
     [Parameter(Mandatory)] [string] $SqlAdminPassword,
     [Parameter(Mandatory)] [string] $JwtKey,
     [Parameter(Mandatory)] [string] $SeedPassword,
-    [string] $Location = "canadacentral",
+    [string] $Location = "francecentral",
     [string] $SqlAdminUser = "campusbookadmin"
 )
 $ErrorActionPreference = "Stop"
@@ -35,9 +35,9 @@ function Run([string]$what, [scriptblock]$cmd) {
     if ($LASTEXITCODE -ne 0) { throw "Failed: $what" }
 }
 
-Run "Resource group" { az group create -n $rg -l $Location -o none }
+if ((az group exists -n $rg) -ne "true") { Run "Resource group" { az group create -n $rg -l $Location -o none } }
 
-Run "Container registry" { az acr create -g $rg -n $acr --sku Basic --admin-enabled true -o none }
+Run "Container registry" { az acr create -g $rg -n $acr -l $Location --sku Basic --admin-enabled true -o none }
 
 Run "SQL logical server" {
     az sql server create -g $rg -n $sqlSrv -l $Location -u $SqlAdminUser -p $SqlAdminPassword -o none
@@ -80,7 +80,7 @@ Run "Secret: SqlConnection"   { az keyvault secret set --vault-name $kv -n SqlCo
 Run "Secret: JwtKey"          { az keyvault secret set --vault-name $kv -n JwtKey --value $JwtKey -o none }
 Run "Secret: SeedPassword"    { az keyvault secret set --vault-name $kv -n SeedPassword --value $SeedPassword -o none }
 
-Run "App Service plan (Linux B1)" { az appservice plan create -g $rg -n $plan --is-linux --sku B1 -o none }
+Run "App Service plan (Linux B1)" { az appservice plan create -g $rg -n $plan -l $Location --is-linux --sku B1 -o none }
 
 $acrUser = az acr credential show -n $acr --query username -o tsv
 $acrPass = az acr credential show -n $acr --query "passwords[0].value" -o tsv

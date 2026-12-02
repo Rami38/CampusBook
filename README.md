@@ -98,7 +98,7 @@ dotnet ef migrations add <Name> --project src/CampusBook.Data
 
 ## Azure
 
-All resources are in `t3-campusbook-rg` (Canada Central): see [docs/azure-deployment.md](docs/azure-deployment.md).
+All resources are in `t3-campusbook-rg`, region France Central (Canada Central is blocked on Azure for Students): see [docs/azure-deployment.md](docs/azure-deployment.md).
 
 | Resource | Name |
 |---|---|
