@@ -49,9 +49,17 @@ $myIp = (Invoke-RestMethod "https://api.ipify.org")
 Run "SQL firewall: allow this machine ($myIp)" {
     az sql server firewall-rule create -g $rg -s $sqlSrv -n "dev-$env:USERNAME" --start-ip-address $myIp --end-ip-address $myIp -o none
 }
-Run "SQL database (free offer, serverless, auto-pause)" {
+$dbExists = az sql db show -g $rg -s $sqlSrv -n $db --query name -o tsv 2>$null
+if (-not $dbExists) {
+    Write-Host "==> SQL database (trying the free offer: serverless, auto-pause)" -ForegroundColor Cyan
     az sql db create -g $rg -s $sqlSrv -n $db -e GeneralPurpose -f Gen5 -c 2 --compute-model Serverless `
         --use-free-limit --free-limit-exhaustion-behavior AutoPause -o none
+    if ($LASTEXITCODE -ne 0) {
+        # Only one free DB per subscription (maybe already used in a lab): use Basic (~5 USD/month) instead.
+        Run "SQL database (free offer unavailable, using Basic tier)" {
+            az sql db create -g $rg -s $sqlSrv -n $db --service-objective Basic -o none
+        }
+    }
 }
 
 Run "Application Insights" {
