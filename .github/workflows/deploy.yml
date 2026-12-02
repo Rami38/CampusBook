@@ -1,0 +1,65 @@
+name: Deploy to Azure
+
+# Builds both images, pushes them to ACR (t3campusbookacr) and restarts the two App Services.
+# Runs on push to main, or manually from the Actions tab.
+#
+# Repo secrets needed (Settings > Secrets and variables > Actions):
+#   ACR_USERNAME, ACR_PASSWORD   -> az acr credential show -n t3campusbookacr
+#   AZURE_WEBAPP_PUBLISH_PROFILE_API, AZURE_WEBAPP_PUBLISH_PROFILE_MVC
+#                                -> az webapp deployment list-publishing-profiles -g t3-campusbook-rg -n <app> --xml
+# Until those secrets exist this workflow is skipped.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  ACR: t3campusbookacr.azurecr.io
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secrets are set
+        id: check
+        env:
+          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
+        run: echo "ready=$([ -n "$ACR_USERNAME" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+
+      - name: Log in to ACR
+        if: steps.check.outputs.ready == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.ACR }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Build and push images
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          for app in api mvc; do
+            proj=$([ "$app" = api ] && echo Api || echo Mvc)
+            docker build -f src/CampusBook.$proj/Dockerfile \
+              -t $ACR/campusbook-$app:${{ github.sha }} -t $ACR/campusbook-$app:latest .
+            docker push --all-tags $ACR/campusbook-$app
+          done
+
+      - name: Deploy API
+        if: steps.check.outputs.ready == 'true'
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: t3-campusbook-api
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_API }}
+          images: ${{ env.ACR }}/campusbook-api:${{ github.sha }}
+
+      - name: Deploy MVC
+        if: steps.check.outputs.ready == 'true'
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: t3-campusbook-mvc
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_MVC }}
+          images: ${{ env.ACR }}/campusbook-mvc:${{ github.sha }}

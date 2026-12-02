@@ -1,0 +1,86 @@
+@model CampusBook.Mvc.Models.ResourceSearchViewModel
+@{
+    ViewData["Title"] = "Find a room or equipment";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (TempData["Error"] is string tempError)
+{
+    <div class="alert alert-danger">@tempError</div>
+}
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger">@Model.Error</div>
+}
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-2">
+        <label class="form-label">Category</label>
+        <select class="form-select" name="CategoryId">
+            <option value="">Any</option>
+            @foreach (var c in Model.Categories)
+            {
+                <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">@c.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Building</label>
+        <select class="form-select" name="BuildingId">
+            <option value="">Any</option>
+            @foreach (var b in Model.Buildings)
+            {
+                <option value="@b.Id" selected="@(Model.BuildingId == b.Id)">@b.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Min. capacity</label>
+        <input class="form-control" type="number" min="1" name="MinCapacity" value="@Model.MinCapacity" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">From</label>
+        <input class="form-control" type="datetime-local" name="From" value="@Model.From?.ToString("yyyy-MM-ddTHH:mm")" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">To</label>
+        <input class="form-control" type="datetime-local" name="To" value="@Model.To?.ToString("yyyy-MM-ddTHH:mm")" />
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-primary w-100">Search</button>
+    </div>
+</form>
+
+@if (!Model.HasSlot)
+{
+    <p class="text-muted">Pick a From and To time to see only what's free, and to book it.</p>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>Name</th><th>Category</th><th>Building</th><th>Capacity</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model.Results)
+        {
+            <tr>
+                <td>@r.Name<div class="small text-muted">@r.Description</div></td>
+                <td>@r.CategoryName</td>
+                <td>@r.BuildingCode</td>
+                <td>@(r.Capacity?.ToString() ?? "-")</td>
+                <td>
+                    @if (Model.HasSlot)
+                    {
+                        <form asp-controller="Reservations" asp-action="Create" method="post">
+                            <input type="hidden" name="ResourceId" value="@r.Id" />
+                            <input type="hidden" name="Start" value="@Model.From!.Value.ToString("yyyy-MM-ddTHH:mm")" />
+                            <input type="hidden" name="End" value="@Model.To!.Value.ToString("yyyy-MM-ddTHH:mm")" />
+                            <button class="btn btn-sm btn-success">Book</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
