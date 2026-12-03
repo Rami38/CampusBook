@@ -17,7 +17,7 @@ az login
 3. SQL server `t3-campusbook-sqlsrv` + DB `t3-campusbook-db` (serverless, Azure SQL free offer, auto-pauses when the free limit is reached). Firewall: Azure services + the IP of the machine running the script.
 4. Application Insights `t3-campusbook-insights`
 5. Key Vault `t3-campusbook-kv` (RBAC) with secrets `SqlConnection`, `JwtKey`, `SeedPassword`
-6. Linux App Service plan `t3-campusbook-plan` (B1) with web apps `t3-campusbook-api` and `t3-campusbook-mvc`, each with a managed identity that can read Key Vault secrets. App settings use Key Vault references, so no secret is stored in App Service or GitHub.
+6. Linux App Service plan `t3-campusbook-plan` (B1, **Sweden Central**: the subscription has 0 App Service quota in France Central) with web apps `t3-campusbook-api` and `t3-campusbook-mvc`, each with a managed identity that can read Key Vault secrets. App settings use Key Vault references, so no secret is stored in App Service or GitHub.
 
 Both apps run migrations on startup, so the first start creates all the tables and seed data.
 

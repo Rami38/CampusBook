@@ -15,6 +15,7 @@ param(
     [Parameter(Mandatory)] [string] $JwtKey,
     [Parameter(Mandatory)] [string] $SeedPassword,
     [string] $Location = "francecentral",
+    [string] $AppLocation = "swedencentral",
     [string] $SqlAdminUser = "campusbookadmin"
 )
 $ErrorActionPreference = "Stop"
@@ -89,7 +90,12 @@ Run "Secret: SqlConnection"   { az keyvault secret set --vault-name $kv -n SqlCo
 Run "Secret: JwtKey"          { az keyvault secret set --vault-name $kv -n JwtKey --value $JwtKey -o none }
 Run "Secret: SeedPassword"    { az keyvault secret set --vault-name $kv -n SeedPassword --value $SeedPassword -o none }
 
-Run "App Service plan (Linux B1)" { az appservice plan create -g $rg -n $plan -l $Location --is-linux --sku B1 -o none }
+# Our student subscription has 0 App Service quota in France Central, so the web apps run in Sweden Central
+# (the plan's region). They still talk to SQL / Key Vault / ACR in France Central.
+$planExists = az appservice plan list -g $rg --query "[?name=='$plan'].name" -o tsv
+if (-not $planExists) {
+    Run "App Service plan (Linux B1, $AppLocation)" { az appservice plan create -g $rg -n $plan -l $AppLocation --is-linux --sku B1 -o none }
+}
 
 $acrUser = az acr credential show -n $acr --query username -o tsv
 $acrPass = az acr credential show -n $acr --query "passwords[0].value" -o tsv
