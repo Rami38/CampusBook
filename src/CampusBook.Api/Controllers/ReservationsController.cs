@@ -12,18 +12,18 @@ namespace CampusBook.Api.Controllers;
 [Authorize]
 public class ReservationsController(ReservationService service) : ControllerBase
 {
-    /// <summary>The logged-in user's bookings.</summary>
+    // The logged-in user's bookings.
     [HttpGet("mine")]
     public async Task<ActionResult<IEnumerable<ReservationDto>>> Mine() =>
         Ok((await service.GetMineAsync(User.UserId())).Select(r => r.ToDto()));
 
-    /// <summary>Admin: all bookings.</summary>
+    // Admin: all bookings.
     [HttpGet]
     [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult<IEnumerable<ReservationDto>>> All([FromQuery] bool includeArchived = false) =>
         Ok((await service.GetAllAsync(includeArchived)).Select(r => r.ToDto()));
 
-    /// <summary>Book a slot. 409 if it overlaps an active booking.</summary>
+    // Book a slot. 409 if it overlaps an active booking.
     [HttpPost]
     public async Task<ActionResult<ReservationDto>> Create(CreateReservationRequest req)
     {

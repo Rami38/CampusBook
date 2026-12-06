@@ -1,0 +1,17 @@
+@model List<CampusBook.Core.Dtos.ResourceDto>
+@{ ViewData["Title"] = "Manage resources"; }
+<h1>Manage resources</h1>
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+<p><a asp-action="Create" class="btn btn-primary">Add resource</a></p>
+<div class="table-responsive"><table class="table table-striped">
+<thead><tr><th>Name</th><th>Category</th><th>Building</th><th>Capacity</th><th></th></tr></thead>
+<tbody>
+@foreach (var resource in Model)
+{
+<tr><td>@resource.Name</td><td>@resource.CategoryName</td><td>@resource.BuildingCode</td><td>@resource.Capacity</td><td>
+<a asp-action="Edit" asp-route-id="@resource.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+<form asp-action="Retire" asp-route-id="@resource.Id" method="post" class="d-inline" onsubmit="return confirm('Retire this resource?');"><button class="btn btn-sm btn-outline-danger">Retire</button></form>
+</td></tr>
+}
+</tbody></table></div>

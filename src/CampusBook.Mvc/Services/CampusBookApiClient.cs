@@ -5,15 +5,12 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CampusBook.Mvc.Services;
 
-/// <summary>Thrown when the API answers with an error; Message is the API's ProblemDetails title.</summary>
+// Thrown when the API answers with an error; Message is the API's ProblemDetails title.
 public class ApiException(HttpStatusCode status, string message) : Exception(message)
 {
     public HttpStatusCode Status { get; } = status;
 }
-
-/// <summary>
-/// Typed HttpClient for the CampusBook API. Controllers call this; they never talk to the DB for business data.
-/// </summary>
+// Typed HttpClient for the CampusBook API. Controllers call this; they never talk to the DB for business data.
 public class CampusBookApiClient(HttpClient http)
 {
     // ---- lookups ----

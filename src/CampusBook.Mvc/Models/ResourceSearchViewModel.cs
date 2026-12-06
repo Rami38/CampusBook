@@ -5,6 +5,7 @@ namespace CampusBook.Mvc.Models;
 public class ResourceSearchViewModel
 {
     // filters (query string)
+    public string? Search { get; set; }
     public int? CategoryId { get; set; }
     public int? BuildingId { get; set; }
     public int? MinCapacity { get; set; }

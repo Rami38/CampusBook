@@ -8,7 +8,7 @@ namespace CampusBook.Mvc.Controllers;
 [Authorize]
 public class ReservationsController(CampusBookApiClient api) : Controller
 {
-    /// <summary>My bookings.</summary>
+    // Shows the current user's bookings.
     public async Task<IActionResult> Index()
     {
         try
