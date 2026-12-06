@@ -77,13 +77,31 @@ Run "Application Insights" {
 }
 $aiConn = az monitor app-insights component show -g $rg -a $insights --query connectionString -o tsv
 
-Run "Key Vault" { az keyvault create -g $rg -n $kv -l $Location --enable-rbac-authorization true -o none }
-$kvId = az keyvault show -n $kv --query id -o tsv
-$me = az ad signed-in-user show --query id -o tsv
-Run "Give me Key Vault Secrets Officer" {
-    az role assignment create --assignee $me --role "Key Vault Secrets Officer" --scope $kvId -o none
+# Role assignment only if it isn't there yet (safe to re-run).
+function Grant([string]$principalId, [string]$role, [string]$scope, [string]$type = "User") {
+    if (-not $principalId) { throw "Grant '$role': empty principal id (sign in again with 'az logout; az login')." }
+    $has = az role assignment list --assignee $principalId --role $role --scope $scope --query "[0].id" -o tsv
+    if (-not $has) {
+        Run "Grant '$role'" {
+            az role assignment create --assignee-object-id $principalId --assignee-principal-type $type `
+                --role $role --scope $scope -o none
+        }
+        return $true
+    }
+    return $false
 }
-Start-Sleep -Seconds 30  # RBAC propagation
+
+if (-not (az keyvault list -g $rg --query "[?name=='$kv'].name" -o tsv)) {
+    Run "Key Vault" { az keyvault create -g $rg -n $kv -l $Location --enable-rbac-authorization true -o none }
+}
+$kvId = az keyvault show -n $kv --query id -o tsv
+# Only look ourselves up (needs a fresh sign-in) if no user has Secrets Officer on the vault yet.
+$officer = az role assignment list --scope $kvId --role "Key Vault Secrets Officer" --query "[?principalType=='User'] | [0].id" -o tsv
+if (-not $officer) {
+    $me = az ad signed-in-user show --query id -o tsv
+    if (-not $me) { throw "Could not read your Azure user. Run 'az logout; az login' and re-run this script." }
+    if (Grant $me "Key Vault Secrets Officer" $kvId "User") { Start-Sleep -Seconds 30 }  # RBAC propagation
+}
 
 $conn = "Server=tcp:$sqlSrv.database.windows.net,1433;Database=$db;User ID=$SqlAdminUser;Password=$SqlAdminPassword;Encrypt=True;TrustServerCertificate=False;Connection Timeout=60;"
 Run "Secret: SqlConnection"   { az keyvault secret set --vault-name $kv -n SqlConnection --value $conn -o none }
@@ -101,43 +119,67 @@ $acrUser = az acr credential show -n $acr --query username -o tsv
 $acrPass = az acr credential show -n $acr --query "passwords[0].value" -o tsv
 
 foreach ($app in @($api, $mvc)) {
-    $image = if ($app -eq $api) { "$acr.azurecr.io/campusbook-api:latest" } else { "$acr.azurecr.io/campusbook-mvc:latest" }
-    Run "Web app $app" {
-        az webapp create -g $rg -p $plan -n $app --container-image-name $image `
-            --container-registry-url "https://$acr.azurecr.io" `
-            --container-registry-user $acrUser --container-registry-password $acrPass -o none
+    $image = if ($app -eq $api) { "campusbook-api:latest" } else { "campusbook-mvc:latest" }
+    if (-not (az webapp list -g $rg --query "[?name=='$app'].name" -o tsv)) {
+        Run "Web app $app" {
+            az webapp create -g $rg -p $plan -n $app --container-image-name $image `
+                --container-registry-url "https://$acr.azurecr.io" `
+                --container-registry-user $acrUser --container-registry-password $acrPass -o none
+        }
     }
     Run "${app}: HTTPS only + managed identity" {
         az webapp update -g $rg -n $app --https-only true -o none
         az webapp identity assign -g $rg -n $app -o none
     }
     $principal = az webapp identity show -g $rg -n $app --query principalId -o tsv
-    Run "${app}: can read Key Vault secrets" {
-        az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal `
-            --role "Key Vault Secrets User" --scope $kvId -o none
-    }
+    [void](Grant $principal "Key Vault Secrets User" $kvId "ServicePrincipal")
 }
 
 $kvRef = { param($name) "@Microsoft.KeyVault(VaultName=$kv;SecretName=$name)" }
 
-Run "API settings" {
-    az webapp config appsettings set -g $rg -n $api -o none --settings `
-        WEBSITES_PORT=8080 `
-        ASPNETCORE_FORWARDEDHEADERS_ENABLED=true `
-        "ConnectionStrings__CampusBook=$(& $kvRef SqlConnection)" `
-        "Jwt__Key=$(& $kvRef JwtKey)" `
-        "APPLICATIONINSIGHTS_CONNECTION_STRING=$aiConn"
+# Values contain ; ( ) | which break az.cmd on Windows, so pass them through JSON files instead.
+function Write-JsonFile($obj) {
+    $path = Join-Path $env:TEMP ("campusbook-" + [guid]::NewGuid().ToString("N") + ".json")
+    [System.IO.File]::WriteAllText($path, ($obj | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding $false))
+    return $path
 }
-Run "MVC settings" {
-    az webapp config appsettings set -g $rg -n $mvc -o none --settings `
-        WEBSITES_PORT=8080 `
-        ASPNETCORE_FORWARDEDHEADERS_ENABLED=true `
-        "ConnectionStrings__DefaultConnection=$(& $kvRef SqlConnection)" `
-        "Jwt__Key=$(& $kvRef JwtKey)" `
-        "Seed__DefaultPassword=$(& $kvRef SeedPassword)" `
-        "Api__BaseUrl=https://$api.azurewebsites.net/" `
-        "APPLICATIONINSIGHTS_CONNECTION_STRING=$aiConn"
+function Set-AppSettings([string]$app, [hashtable]$settings) {
+    $list = @($settings.GetEnumerator() | ForEach-Object { @{ name = $_.Key; value = [string]$_.Value; slotSetting = $false } })
+    $file = Write-JsonFile $list
+    try { Run "$app settings" { az webapp config appsettings set -g $rg -n $app --settings "@$file" -o none } }
+    finally { Remove-Item $file -ErrorAction SilentlyContinue }
 }
+function Set-ContainerImage([string]$app, [string]$image) {
+    $file = Write-JsonFile @{ linuxFxVersion = "DOCKER|$acr.azurecr.io/$image" }
+    try { Run "$app image -> $image" { az webapp config set -g $rg -n $app --generic-configurations "@$file" -o none } }
+    finally { Remove-Item $file -ErrorAction SilentlyContinue }
+}
+
+$registry = @{
+    DOCKER_REGISTRY_SERVER_URL      = "https://$acr.azurecr.io"
+    DOCKER_REGISTRY_SERVER_USERNAME = $acrUser
+    DOCKER_REGISTRY_SERVER_PASSWORD = $acrPass
+}
+
+Set-ContainerImage $api "campusbook-api:latest"
+Set-AppSettings $api ($registry + @{
+    WEBSITES_PORT                          = "8080"
+    ASPNETCORE_FORWARDEDHEADERS_ENABLED    = "true"
+    ConnectionStrings__CampusBook          = (& $kvRef SqlConnection)
+    Jwt__Key                               = (& $kvRef JwtKey)
+    APPLICATIONINSIGHTS_CONNECTION_STRING  = $aiConn
+})
+
+Set-ContainerImage $mvc "campusbook-mvc:latest"
+Set-AppSettings $mvc ($registry + @{
+    WEBSITES_PORT                          = "8080"
+    ASPNETCORE_FORWARDEDHEADERS_ENABLED    = "true"
+    ConnectionStrings__DefaultConnection   = (& $kvRef SqlConnection)
+    Jwt__Key                               = (& $kvRef JwtKey)
+    Seed__DefaultPassword                  = (& $kvRef SeedPassword)
+    Api__BaseUrl                           = "https://$api.azurewebsites.net/"
+    APPLICATIONINSIGHTS_CONNECTION_STRING  = $aiConn
+})
 
 Write-Host ""
 Write-Host "Done. Next: push images (scripts/azure-push-images.ps1 or the Deploy workflow)." -ForegroundColor Green
