@@ -21,6 +21,7 @@ public static class DependencyInjection
 
         services.AddScoped<ReservationService>();
         services.AddScoped<ResourceService>();
+        services.AddScoped<CategoryService>();
         return services;
     }
 }

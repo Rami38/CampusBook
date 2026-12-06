@@ -18,6 +18,8 @@ public class CampusBookApiClient(HttpClient http)
     public Task<List<CategoryDto>> GetCategoriesAsync(bool includeRetired = false) =>
         GetAsync<List<CategoryDto>>($"api/categories?includeRetired={includeRetired}");
     public Task<CategoryDto> CreateCategoryAsync(UpsertCategoryRequest req) => SendAsync<CategoryDto>(HttpMethod.Post, "api/categories", req);
+    public Task<CategoryDto> UpdateCategoryAsync(int id, UpsertCategoryRequest req) => SendAsync<CategoryDto>(HttpMethod.Put, $"api/categories/{id}", req);
+    public Task RetireCategoryAsync(int id) => SendAsync(HttpMethod.Post, $"api/categories/{id}/retire");
 
     // ---- resources ----
     public Task<List<ResourceDto>> SearchResourcesAsync(int? categoryId, int? buildingId, int? minCapacity, DateTime? from, DateTime? to)
