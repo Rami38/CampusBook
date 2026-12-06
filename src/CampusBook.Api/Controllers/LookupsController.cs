@@ -12,11 +12,16 @@ namespace CampusBook.Api.Controllers;
 [Authorize]
 public class LookupsController(ILookupRepository lookups) : ControllerBase
 {
+    /// <summary>All active buildings (A, B).</summary>
     [HttpGet("buildings")]
+    [ProducesResponseType(typeof(IEnumerable<BuildingDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<BuildingDto>>> Buildings() =>
         Ok((await lookups.GetBuildingsAsync()).Select(b => b.ToDto()));
 
+    /// <summary>Resource categories (Study Room, Laptop, ...).</summary>
+    /// <param name="includeRetired">Also return retired categories.</param>
     [HttpGet("categories")]
+    [ProducesResponseType(typeof(IEnumerable<CategoryDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<CategoryDto>>> Categories([FromQuery] bool includeRetired = false) =>
         Ok((await lookups.GetCategoriesAsync(includeRetired)).Select(c => c.ToDto()));
 

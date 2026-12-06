@@ -7,14 +7,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 
 namespace CampusBook.Api.Controllers;
-// DEVELOPMENT ONLY: issues a token for a seeded user so you can test the API in Swagger
-// without running the MVC app. Returns 404 outside Development.
+
+/// <summary>DEVELOPMENT ONLY: test tokens for Swagger.</summary>
 [ApiController]
 [Route("api/dev/token")]
-[ApiExplorerSettings(GroupName = null)]
 public class DevTokenController(IWebHostEnvironment env, IConfiguration config) : ControllerBase
 {
-    // role: "Admin" or "Member"
+    /// <summary>Get a JWT for a seeded user, to paste into the Authorize button. Returns 404 outside Development.</summary>
+    /// <param name="role">"Admin" (admin@campusbook.test) or "Member" (member1@campusbook.test).</param>
     [HttpPost]
     public IActionResult Create([FromQuery] string role = Roles.Member)
     {

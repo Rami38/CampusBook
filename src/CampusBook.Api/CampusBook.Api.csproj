@@ -5,6 +5,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>e1724429-f5e5-478f-a448-d4431e28d5d3</UserSecretsId>
+    <!-- XML comments feed the Swagger descriptions. 1591 = "missing XML comment" (not every type needs one). -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
