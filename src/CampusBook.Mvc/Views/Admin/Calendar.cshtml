@@ -1,0 +1,31 @@
+@model List<CampusBook.Core.Dtos.ReservationDto>
+@{
+    ViewData["Title"] = "Booking calendar";
+    DateTime month = ViewBag.Month;
+    // Start on Sunday so the first week lines up with the calendar headers.
+    DateTime start = month.AddDays(-(int)month.DayOfWeek);
+    DateTime previous = month.AddMonths(-1);
+    DateTime next = month.AddMonths(1);
+}
+<h1>Booking calendar</h1>
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<div class="d-flex align-items-center gap-3 mb-3">
+<a asp-action="Calendar" asp-route-year="@previous.Year" asp-route-month="@previous.Month" class="btn btn-outline-secondary">Previous</a>
+<h2 class="h4 mb-0">@month.ToString("MMMM yyyy")</h2>
+<a asp-action="Calendar" asp-route-year="@next.Year" asp-route-month="@next.Month" class="btn btn-outline-secondary">Next</a>
+</div>
+<div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead><tbody>
+@for (int week = 0; week < 6; week++) {
+<tr>
+@for (int day = 0; day < 7; day++) {
+    var date = start.AddDays(week * 7 + day);
+    <td class="@(date.Month == month.Month ? "" : "text-muted")">
+    <strong>@date.Day</strong>
+    @foreach (var booking in Model.Where(b => b.CancelledAt == null && b.Start.Date <= date && b.End > date)) {
+        <div class="small">@booking.Start.ToString("HH:mm") @booking.ResourceName</div>
+    }
+    </td>
+}
+</tr>
+}
+</tbody></table></div>

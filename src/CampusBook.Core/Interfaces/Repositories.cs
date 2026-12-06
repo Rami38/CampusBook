@@ -6,7 +6,7 @@ public interface IReservationRepository
 {
     Task<Reservation?> GetByIdAsync(int id);
 
-    /// <summary>Active (not cancelled / archived) bookings of a resource that overlap [from, to).</summary>
+    // Active (not cancelled / archived) bookings of a resource that overlap [from, to).
     Task<List<Reservation>> GetActiveOverlappingAsync(int resourceId, DateTime from, DateTime to);
 
     Task<List<Reservation>> GetForUserAsync(string userId);
@@ -20,14 +20,14 @@ public interface IResourceRepository
 {
     Task<Resource?> GetByIdAsync(int id);
 
-    /// <summary>Search resources. Any filter left null is ignored. Retired ones are excluded unless asked.</summary>
+    // Search resources. Any filter left null is ignored. Retired ones are excluded unless asked.
     Task<List<Resource>> SearchAsync(int? categoryId, int? buildingId, int? minCapacity, bool includeRetired = false);
 
     Task AddAsync(Resource resource);
     Task SaveChangesAsync();
 }
 
-/// <summary>Buildings and categories (small reference tables).</summary>
+// Buildings and categories (small reference tables).
 public interface ILookupRepository
 {
     Task<List<Building>> GetBuildingsAsync();
@@ -37,7 +37,7 @@ public interface ILookupRepository
     Task SaveChangesAsync();
 }
 
-/// <summary>Injected so tests can control "now".</summary>
+// Injected so tests can control "now".
 public interface IClock
 {
     DateTime Now { get; }

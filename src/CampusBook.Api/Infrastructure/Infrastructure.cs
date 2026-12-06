@@ -14,7 +14,7 @@ public class JwtSettings
     public int ExpiryMinutes { get; set; } = 60;
 }
 
-/// <summary>Turns Core exceptions into proper HTTP status codes (ProblemDetails).</summary>
+// Turns Core exceptions into proper HTTP status codes (ProblemDetails).
 public class CampusBookExceptionHandler(IProblemDetailsService problemDetails) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext ctx, Exception ex, CancellationToken ct)

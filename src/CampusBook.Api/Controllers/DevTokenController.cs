@@ -7,17 +7,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 
 namespace CampusBook.Api.Controllers;
-
-/// <summary>
-/// DEVELOPMENT ONLY: issues a token for a seeded user so you can test the API in Swagger
-/// without running the MVC app. Returns 404 outside Development.
-/// </summary>
+// DEVELOPMENT ONLY: issues a token for a seeded user so you can test the API in Swagger
+// without running the MVC app. Returns 404 outside Development.
 [ApiController]
 [Route("api/dev/token")]
 [ApiExplorerSettings(GroupName = null)]
 public class DevTokenController(IWebHostEnvironment env, IConfiguration config) : ControllerBase
 {
-    /// <param name="role">"Admin" or "Member"</param>
+    // role: "Admin" or "Member"
     [HttpPost]
     public IActionResult Create([FromQuery] string role = Roles.Member)
     {

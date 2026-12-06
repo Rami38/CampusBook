@@ -8,7 +8,7 @@ namespace CampusBook.Data;
 
 public static class DependencyInjection
 {
-    /// <summary>Registers the DbContext, repositories and Core services.</summary>
+    // Registers the DbContext, repositories and Core services.
     public static IServiceCollection AddCampusBook(this IServiceCollection services, string connectionString)
     {
         services.AddDbContext<CampusBookDbContext>(o =>

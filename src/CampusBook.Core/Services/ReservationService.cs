@@ -3,12 +3,9 @@ using CampusBook.Core.Exceptions;
 using CampusBook.Core.Interfaces;
 
 namespace CampusBook.Core.Services;
-
-/// <summary>
-/// All booking rules live here (not in controllers).
-/// Conflict rule: refused if the resource already has an ACTIVE booking where
-/// newStart &lt; existingEnd &amp;&amp; newEnd &gt; existingStart. Back-to-back bookings are allowed.
-/// </summary>
+// All booking rules live here (not in controllers).
+// Conflict rule: refused if the resource already has an ACTIVE booking where
+// newStart &lt; existingEnd &amp;&amp; newEnd &gt; existingStart. Back-to-back bookings are allowed.
 public class ReservationService(
     IReservationRepository reservations,
     IResourceRepository resources,
@@ -55,7 +52,7 @@ public class ReservationService(
         return reservation;
     }
 
-    /// <summary>Members can cancel only their own bookings; admins can cancel any.</summary>
+    // Members can cancel only their own bookings; admins can cancel any.
     public async Task CancelAsync(int reservationId, string userId, bool isAdmin)
     {
         var r = await reservations.GetByIdAsync(reservationId)
@@ -69,7 +66,7 @@ public class ReservationService(
         await reservations.SaveChangesAsync();
     }
 
-    /// <summary>Admin only: hide a booking from views without deleting it.</summary>
+    // Admin only: hide a booking from views without deleting it.
     public async Task ArchiveAsync(int reservationId)
     {
         var r = await reservations.GetByIdAsync(reservationId)

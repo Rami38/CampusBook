@@ -1,0 +1,6 @@
+@model CampusBook.Core.Dtos.ResourceDto
+@{ ViewData["Title"] = Model.Name; }
+<h1>@Model.Name</h1>
+<p>@Model.Description</p>
+<dl class="row"><dt class="col-sm-2">Category</dt><dd class="col-sm-10">@Model.CategoryName</dd><dt class="col-sm-2">Building</dt><dd class="col-sm-10">@Model.BuildingCode</dd><dt class="col-sm-2">Capacity</dt><dd class="col-sm-10">@(Model.Capacity?.ToString() ?? "Not applicable")</dd></dl>
+<a asp-action="Index" class="btn btn-primary">Find a time and book</a>

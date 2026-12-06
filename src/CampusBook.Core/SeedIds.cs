@@ -1,9 +1,6 @@
 namespace CampusBook.Core;
-
-/// <summary>
-/// Fixed ids shared by the API seed data (sample bookings) and the MVC Identity seed (users),
-/// so the sample bookings point at real users.
-/// </summary>
+// Fixed ids shared by the API seed data (sample bookings) and the MVC Identity seed (users),
+// so the sample bookings point at real users.
 public static class SeedIds
 {
     public const string AdminUserId   = "8e445865-a24d-4543-a6c6-9443d048cdb9";

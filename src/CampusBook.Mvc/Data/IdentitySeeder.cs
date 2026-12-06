@@ -3,12 +3,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace CampusBook.Mvc.Data;
-
-/// <summary>
-/// Applies the Identity migration and creates the Admin/Member roles plus the seed users
-/// (1 admin, 3 members) with the fixed ids used by the API's sample bookings.
-/// The password comes from config "Seed:DefaultPassword" (user-secrets / Key Vault), never from the repo.
-/// </summary>
+// Applies the Identity migration and creates the Admin/Member roles plus the seed users
+// (1 admin, 3 members) with the fixed ids used by the API's sample bookings.
+// The password comes from config "Seed:DefaultPassword" (user-secrets / Key Vault), never from the repo.
 public static class IdentitySeeder
 {
     private static readonly (string Id, string Email, string Role)[] Users =

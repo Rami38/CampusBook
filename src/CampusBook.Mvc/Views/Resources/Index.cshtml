@@ -15,6 +15,7 @@
 }
 
 <form method="get" class="row g-2 mb-4">
+    <div class="col-md-2"><label class="form-label" for="Search">Name</label><input class="form-control" id="Search" name="Search" value="@Model.Search" /></div>
     <div class="col-md-2">
         <label class="form-label">Category</label>
         <select class="form-select" name="CategoryId">
@@ -65,7 +66,7 @@
         @foreach (var r in Model.Results)
         {
             <tr>
-                <td>@r.Name<div class="small text-muted">@r.Description</div></td>
+                <td><a asp-action="Details" asp-route-id="@r.Id">@r.Name</a><div class="small text-muted">@r.Description</div></td>
                 <td>@r.CategoryName</td>
                 <td>@r.BuildingCode</td>
                 <td>@(r.Capacity?.ToString() ?? "-")</td>

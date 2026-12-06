@@ -11,7 +11,7 @@ namespace CampusBook.Api.Controllers;
 [Authorize]
 public class ResourcesController(ResourceService service) : ControllerBase
 {
-    /// <summary>Search resources. Give from+to to only get the ones free for that slot.</summary>
+    // Search resources. Give from+to to only get the ones free for that slot.
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ResourceDto>>> Search(
         [FromQuery] int? categoryId, [FromQuery] int? buildingId, [FromQuery] int? minCapacity,
@@ -40,7 +40,7 @@ public class ResourcesController(ResourceService service) : ControllerBase
         return Ok((await service.GetAsync(id)).ToDto());
     }
 
-    /// <summary>Soft delete (sets EndDate). Nothing is ever removed from the database.</summary>
+    // Soft delete (sets EndDate). Nothing is ever removed from the database.
     [HttpPost("{id:int}/retire")]
     [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Retire(int id)

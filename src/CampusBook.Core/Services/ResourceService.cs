@@ -11,10 +11,8 @@ public class ResourceService(
     ILookupRepository lookups,
     IClock clock)
 {
-    /// <summary>
-    /// Search by category / building / capacity. If from and to are both given,
-    /// only resources that are free for that whole slot are returned.
-    /// </summary>
+    // Search by category / building / capacity. If from and to are both given,
+    // only resources that are free for that whole slot are returned.
     public async Task<List<Resource>> SearchAsync(int? categoryId, int? buildingId, int? minCapacity, DateTime? from, DateTime? to)
     {
         var list = await resources.SearchAsync(categoryId, buildingId, minCapacity);
@@ -54,7 +52,7 @@ public class ResourceService(
         return r;
     }
 
-    /// <summary>Soft delete: give the resource an end date. Existing bookings are kept.</summary>
+    // Soft delete: give the resource an end date. Existing bookings are kept.
     public async Task RetireAsync(int id)
     {
         var r = await GetAsync(id);

@@ -15,7 +15,7 @@ public class JwtSettings
     public int ExpiryMinutes { get; set; } = 60;
 }
 
-/// <summary>Creates the JWT the MVC app sends to the API: user id ("sub"), email and role(s).</summary>
+// Creates the JWT the MVC app sends to the API: user id ("sub"), email and role(s).
 public class JwtTokenService(IOptions<JwtSettings> options, UserManager<IdentityUser> users)
 {
     private readonly JwtSettings _jwt = options.Value;
@@ -44,7 +44,7 @@ public class JwtTokenService(IOptions<JwtSettings> options, UserManager<Identity
     }
 }
 
-/// <summary>Adds "Authorization: Bearer ..." to every call made through CampusBookApiClient.</summary>
+// Adds "Authorization: Bearer ..." to every call made through CampusBookApiClient.
 public class ApiTokenHandler(IHttpContextAccessor http, JwtTokenService tokens) : DelegatingHandler
 {
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
