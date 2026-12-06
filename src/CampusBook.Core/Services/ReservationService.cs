@@ -25,7 +25,7 @@ public class ReservationService(
         if (start < clock.Now)
             throw new BusinessRuleException("You can't book a slot in the past.");
         if (end - start > MaxDuration)
-                ;
+            throw new BusinessRuleException($"A booking can't be longer than {MaxDuration.TotalHours} hours.");
 
         var resource = await resources.GetByIdAsync(resourceId)
             ?? throw new NotFoundException($"Resource {resourceId} not found.");
