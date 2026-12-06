@@ -14,6 +14,9 @@ public interface IReservationRepository
 
     Task AddAsync(Reservation reservation);
     Task SaveChangesAsync();
+
+    // runs check and insert atomically inside a serializable transaction
+    Task<T> ExecuteSerializableAsync<T>(Func<Task<T>> action);
 }
 
 public interface IResourceRepository
