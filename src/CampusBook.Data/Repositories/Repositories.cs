@@ -1,3 +1,4 @@
+using System.Data;
 using CampusBook.Core.Entities;
 using CampusBook.Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,9 @@ namespace CampusBook.Data.Repositories;
 
 public class ReservationRepository(CampusBookDbContext db) : IReservationRepository
 {
+    // fallback lock when using ef in-memory provider in tests
+    private static readonly SemaphoreSlim InMemoryLock = new(1, 1);
+
     public Task<Reservation?> GetByIdAsync(int id) =>
         db.Reservations.Include(r => r.Resource).FirstOrDefaultAsync(r => r.Id == id);
 
@@ -31,6 +35,42 @@ public class ReservationRepository(CampusBookDbContext db) : IReservationReposit
     public async Task AddAsync(Reservation reservation) => await db.Reservations.AddAsync(reservation);
 
     public Task SaveChangesAsync() => db.SaveChangesAsync();
+
+    public async Task<T> ExecuteSerializableAsync<T>(Func<Task<T>> action)
+    {
+        if (!db.Database.IsRelational())
+        {
+            await InMemoryLock.WaitAsync();
+            try
+            {
+                return await action();
+            }
+            finally
+            {
+                InMemoryLock.Release();
+            }
+        }
+
+        // wrap in execution strategy because sql retry-on-failure is enabled
+        var strategy = db.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            try
+            {
+                var result = await action();
+                await tx.CommitAsync();
+                return result;
+            }
+            catch
+            {
+                await tx.RollbackAsync();
+                foreach (var entry in db.ChangeTracker.Entries<Reservation>().Where(e => e.State == EntityState.Added).ToList())
+                    entry.State = EntityState.Detached;
+                throw;
+            }
+        });
+    }
 }
 
 public class ResourceRepository(CampusBookDbContext db) : IResourceRepository
