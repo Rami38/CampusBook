@@ -17,7 +17,7 @@ public record ResourceDto(
 public record ReservationDto(
     int Id, int ResourceId, string ResourceName, string UserId,
     DateTime Start, DateTime End, string? Purpose,
-    DateTime CreatedAt, DateTime? CancelledAt, DateTime? ArchivedAt);
+    DateTime CreatedAt, DateTime? CancelledAt, DateTime? ArchivedAt, string Status);
 
 public class CreateReservationRequest
 {
@@ -55,5 +55,5 @@ public static class DtoMapping
 
     public static ReservationDto ToDto(this Reservation x) => new(
         x.Id, x.ResourceId, x.Resource?.Name ?? "", x.UserId,
-        x.Start, x.End, x.Purpose, x.CreatedAt, x.CancelledAt, x.ArchivedAt);
+        x.Start, x.End, x.Purpose, x.CreatedAt, x.CancelledAt, x.ArchivedAt, x.Status);
 }

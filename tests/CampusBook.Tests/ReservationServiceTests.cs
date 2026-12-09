@@ -137,6 +137,43 @@ public class ReservationServiceTests
         await Assert.ThrowsAsync<NotFoundException>(() => service.CreateAsync(Alice, 999, At(9), At(10), null));
     }
 
+    [Fact]
+    public async Task Create_NewBooking_IsPending()
+    {
+        var (service, _) = Create();
+        var booking = await service.CreateAsync(Alice, 1, At(9), At(10), null);
+        Assert.Equal("Pending", booking.Status);
+    }
+
+    [Fact]
+    public async Task Decide_ApprovePendingBooking_SetsApproved()
+    {
+        var (service, _) = Create();
+        var booking = await service.CreateAsync(Alice, 1, At(9), At(10), null);
+        await service.DecideAsync(booking.Id, true);
+        Assert.Equal("Approved", booking.Status);
+    }
+
+    [Fact]
+    public async Task Decide_RejectPendingBooking_ReleasesSlot()
+    {
+        var (service, _) = Create();
+        var booking = await service.CreateAsync(Alice, 1, At(9), At(10), null);
+        await service.DecideAsync(booking.Id, false);
+        Assert.Equal("Rejected", booking.Status);
+        var next = await service.CreateAsync(Bob, 1, At(9), At(10), null);
+        Assert.Equal("Pending", next.Status);
+    }
+
+    [Fact]
+    public async Task Decide_AlreadyDecided_Throws()
+    {
+        var (service, _) = Create();
+        var booking = await service.CreateAsync(Alice, 1, At(9), At(10), null);
+        await service.DecideAsync(booking.Id, true);
+        await Assert.ThrowsAsync<BusinessRuleException>(() => service.DecideAsync(booking.Id, false));
+    }
+
     // ---------- CancelAsync ----------
 
     [Fact]

@@ -88,6 +88,28 @@ public class ApiIntegrationTests
     private static DateTime At(int hour, int minute = 0) => Day.AddHours(hour).AddMinutes(minute);
 
     [Fact]
+    public async Task BookingApproval_RequiresAdmin_AndUpdatesStatus()
+    {
+        await using var factory = new TestApiFactory();
+        var member = CreateClient(factory, SeedIds.Member1UserId, Roles.Member);
+        var admin = CreateClient(factory, SeedIds.AdminUserId, Roles.Admin);
+        var response = await member.PostAsJsonAsync("/api/reservations", new CreateReservationRequest
+        {
+            ResourceId = 1, Start = At(9), End = At(10)
+        });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var booking = await response.Content.ReadFromJsonAsync<ReservationDto>();
+        Assert.NotNull(booking);
+        Assert.Equal("Pending", booking.Status);
+        var forbidden = await member.PostAsync($"/api/reservations/{booking.Id}/approve", null);
+        Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+        var approved = await admin.PostAsync($"/api/reservations/{booking.Id}/approve", null);
+        Assert.Equal(HttpStatusCode.NoContent, approved.StatusCode);
+        var mine = await member.GetFromJsonAsync<List<ReservationDto>>("/api/reservations/mine");
+        Assert.Contains(mine!, r => r.Id == booking.Id && r.Status == "Approved");
+    }
+
+    [Fact]
     public async Task GetResources_WithoutToken_Returns401()
     {
         await using var factory = new TestApiFactory();

@@ -165,6 +165,10 @@ namespace CampusBook.Data.Migrations
                     b.Property<DateTime>("Start")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasMaxLength(450)
@@ -187,6 +191,7 @@ namespace CampusBook.Data.Migrations
                             Purpose = "Group study",
                             ResourceId = 1,
                             Start = new DateTime(2026, 12, 8, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Approved",
                             UserId = "9e224968-33e4-4652-b7b7-8f1b4d4e1a01"
                         },
                         new
@@ -197,6 +202,7 @@ namespace CampusBook.Data.Migrations
                             Purpose = "Exam prep",
                             ResourceId = 1,
                             Start = new DateTime(2026, 12, 8, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Approved",
                             UserId = "9e224968-33e4-4652-b7b7-8f1b4d4e1a02"
                         },
                         new
@@ -207,6 +213,7 @@ namespace CampusBook.Data.Migrations
                             Purpose = "Presentation",
                             ResourceId = 9,
                             Start = new DateTime(2026, 12, 8, 13, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Approved",
                             UserId = "9e224968-33e4-4652-b7b7-8f1b4d4e1a03"
                         },
                         new
@@ -217,6 +224,7 @@ namespace CampusBook.Data.Migrations
                             Purpose = "Team meeting",
                             ResourceId = 4,
                             Start = new DateTime(2026, 12, 9, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Approved",
                             UserId = "9e224968-33e4-4652-b7b7-8f1b4d4e1a01"
                         },
                         new
@@ -228,6 +236,7 @@ namespace CampusBook.Data.Migrations
                             Purpose = "Lab practice",
                             ResourceId = 3,
                             Start = new DateTime(2026, 12, 9, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Approved",
                             UserId = "9e224968-33e4-4652-b7b7-8f1b4d4e1a02"
                         });
                 });
@@ -421,6 +430,22 @@ namespace CampusBook.Data.Migrations
                             CategoryId = 7,
                             Description = "Manfrotto",
                             Name = "Tripod #2"
+                        },
+                        new
+                        {
+                            Id = 100001,
+                            BuildingId = 1,
+                            CategoryId = 4,
+                            Description = "Dell Latitude",
+                            Name = "Laptop #5"
+                        },
+                        new
+                        {
+                            Id = 100002,
+                            BuildingId = 2,
+                            CategoryId = 5,
+                            Description = "Epson HD",
+                            Name = "Projector #3"
                         });
                 });
 
