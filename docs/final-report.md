@@ -101,7 +101,7 @@ Browser ──HTTPS──▶ CampusBook.Mvc ──HTTPS + Authorization: Bearer 
 
 Every endpoint is documented in Swagger from XML comments, with its possible response codes. In Development only, `POST /api/dev/token?role=Admin` returns a test token for Swagger.
 
-> 📸 *Screenshot: Swagger UI with the Authorize button*
+![Swagger UI of the deployed API](screenshots/swagger.png)
 
 ---
 
@@ -119,7 +119,9 @@ All resources are in the resource group **`t3-campusbook-rg`**.
 | Secrets | Key Vault (RBAC) | `t3-campusbook-kv` | France Central |
 | Docker images | Container Registry (Basic) | `t3campusbookacr` | France Central |
 
-> 📸 *Screenshot: resource group in the Azure Portal*
+The resource group itself shows **Canada Central** in the Portal: it was created there before we hit the region block. A resource group's location only stores its metadata; the resources inside it run in the regions above.
+
+![Resources in t3-campusbook-rg (Azure Portal)](screenshots/azure-resource-group.png)
 
 ### How it is deployed
 
@@ -137,13 +139,21 @@ No password, connection string or key is in GitHub.
 - The SQL firewall only allows Azure services and the IP addresses of our own machines.
 - Both apps are HTTPS-only.
 
-> 📸 *Screenshot: web app Configuration page with the green "Key Vault reference" badges*
+Status of the Key Vault references on the live apps (from Azure's `configreferences/appsettings` endpoint; names only, no secret values):
+
+| Web app | App setting | Key Vault secret | Status | Identity |
+|---|---|---|---|---|
+| `t3-campusbook-api` | `ConnectionStrings__CampusBook` | `SqlConnection` | Resolved | System-assigned |
+| `t3-campusbook-api` | `Jwt__Key` | `JwtKey` | Resolved | System-assigned |
+| `t3-campusbook-mvc` | `ConnectionStrings__DefaultConnection` | `SqlConnection` | Resolved | System-assigned |
+| `t3-campusbook-mvc` | `Jwt__Key` | `JwtKey` | Resolved | System-assigned |
+| `t3-campusbook-mvc` | `Seed__DefaultPassword` | `SeedPassword` | Resolved | System-assigned |
 
 ### CI
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request: restore, build, `dotnet test`, then builds both Docker images. `main` is protected by convention: every change went through a pull request with a passing CI run, and CodeRabbit added an automatic review.
 
-> 📸 *Screenshot: a pull request with green checks*
+![GitHub Actions: CI and deploy runs on main](screenshots/github-actions.png)
 
 ### Problems we hit and how we solved them
 
@@ -181,7 +191,7 @@ Unit tests use EF Core InMemory and a fake clock, so they don't depend on the cu
 
 **Manual tests on Azure:** login as admin and member, register a new account, search, book, conflict message, cancel, admin approve/reject, Swagger with and without a token (401), Key Vault references resolved, `/health` returns 200.
 
-> 📸 *Screenshot: `dotnet test` output or the CI run*
+The CI runs shown in section 3 run all of these tests on every pull request and every merge to `main`.
 
 ---
 
