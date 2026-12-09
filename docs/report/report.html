@@ -414,7 +414,7 @@
 </figure>
 <figure>
   <img src="img/azure-resource-group.png" alt="Resource group in the Azure portal" style="max-height:9cm">
-  <figcaption>Figure 6. Resources of <code>t3-campusbook-rg</code> in the Azure portal. The group itself shows Canada Central because it was created before the region restriction; its resources run in the regions listed above.</figcaption>
+  <figcaption>Figure 6. Resources of <code>t3-campusbook-rg</code> in the Azure portal: the two App Services in Sweden Central, and the SQL database, Application Insights and Key Vault in France Central.</figcaption>
 </figure>
 <figure>
   <img src="img/app-service.png" alt="Azure App Service" style="max-height:9cm" onerror="this.outerHTML='&lt;div class=&quot;placeholder&quot;&gt;SCREENSHOT TO ADD: save it as docs/report/img/app-service.png&lt;br&gt;Azure portal → t3-campusbook-mvc → Overview (shows Running, the URL and the container image)&lt;/div&gt;'">
@@ -422,7 +422,7 @@
 </figure>
 <figure>
   <img src="img/app-insights.png" alt="Application Insights" style="max-height:9cm" onerror="this.outerHTML='&lt;div class=&quot;placeholder&quot;&gt;SCREENSHOT TO ADD: save it as docs/report/img/app-insights.png&lt;br&gt;Azure portal → t3-campusbook-insights → Investigate → Transaction search (or Performance), showing real requests&lt;/div&gt;'">
-  <figcaption>Figure 8. Application Insights: real requests recorded for the deployed MVC application.</figcaption>
+  <figcaption>Figure 8. Application Insights → Performance (last 24 hours): 428 real requests from both web apps, including <code>POST api/reservations</code> on the API and the MVC login and pages.</figcaption>
 </figure>
 <figure>
   <img src="img/github-actions.png" alt="GitHub Actions" style="max-height:8cm">
@@ -431,7 +431,7 @@
 
 <h2>7.3 Known limitations</h2>
 <ol>
-  <li><b>API telemetry is missing in Application Insights.</b> On December 9, 2026, only the MVC application's requests appear in Application Insights; the API has the connection string but no telemetry is recorded yet. This needs further investigation.</li>
+  <li><b>Single instance, no staging slot.</b> Both apps run on one B1 instance without autoscaling or deployment slots, so a deployment causes a short restart and there is no zero-downtime swap.</li>
   <li><b>Time zones.</b> Booking times are stored as entered, without a time zone. This is acceptable for a single campus but would need UTC storage for multiple locations.</li>
   <li><b>No notifications.</b> Members are not e-mailed when a booking is approved or rejected; they must check "My bookings".</li>
   <li><b>Category names are not unique</b>, and the booking status is stored as free text instead of a constrained value.</li>
