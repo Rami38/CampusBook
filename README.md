@@ -10,6 +10,12 @@ Booking site for students and staff at the college: reserve a room (study room, 
 | Youcef Si-Ramdane | Backend |
 | Mustafa Amin | Frontend |
 
+## Live on Azure
+
+- **App:** https://t3-campusbook-mvc.azurewebsites.net
+- **API docs (Swagger):** https://t3-campusbook-api.azurewebsites.net/swagger
+- **Report:** [docs/report/420U54L-FinalProject-Team3.pdf](docs/report/420U54L-FinalProject-Team3.pdf)
+
 ## Architecture
 
 ```
