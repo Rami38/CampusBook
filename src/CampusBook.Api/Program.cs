@@ -48,7 +48,17 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration["APPLICATIONINSIGHTS_CONNEC
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new OpenApiInfo { Title = "CampusBook API", Version = "v1" });
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "CampusBook API",
+        Version = "v1",
+        Description = "Book study rooms, labs, meeting rooms and equipment (Team 3, 420-U54-LA). " +
+                      "Every endpoint needs a JWT: the MVC app sends one for the logged-in user. " +
+                      "Errors come back as ProblemDetails: 400 rule broken, 401 no/invalid token, " +
+                      "403 wrong role, 404 not found, 409 slot already booked."
+    });
+    // /// comments on the controllers become the descriptions in Swagger.
+    c.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "CampusBook.Api.xml"));
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Type = SecuritySchemeType.Http,
