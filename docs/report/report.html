@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>420U54L-FinalProject-Team3</title>
+<style>
+  @page { size: Letter; margin: 2cm 2cm 2.2cm 2cm;
+          @bottom-center { content: counter(page); font: 9pt "Segoe UI", Arial, sans-serif; color: #666; } }
+  @page :first { @bottom-center { content: none; } }
+  html { font: 10.5pt/1.45 "Segoe UI", Calibri, Arial, sans-serif; color: #1f2937; }
+  body { margin: 0; }
+  h1 { font-size: 17pt; color: #183866; margin: 0 0 .5em; border-bottom: 2px solid #183866; padding-bottom: .2em; margin-top: 1.3em; }
+  h1.newpage { break-before: page; }
+  h2 { font-size: 12.5pt; color: #1d3b68; margin: 1.2em 0 .4em; break-after: avoid; }
+  h3 { font-size: 11pt; color: #263347; margin: 1em 0 .3em; break-after: avoid; }
+  p { margin: .45em 0; text-align: justify; }
+  ul, ol { margin: .35em 0 .35em 1.3em; padding: 0; }
+  li { margin: .15em 0; }
+  table { border-collapse: collapse; width: 100%; margin: .6em 0 .9em; font-size: 9pt; break-inside: auto; }
+  tr { break-inside: avoid; }
+  th, td { border: 1px solid #cfd8e3; padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: #e8eef6; color: #1d3b68; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.8pt; background: #f1f4f8; padding: 0 2px; border-radius: 2px; }
+  pre { font: 8.5pt/1.35 Consolas, "Cascadia Mono", monospace; background: #f6f8fa; border: 1px solid #dfe5ec; padding: 7px 9px; white-space: pre-wrap; word-break: break-word; margin: .5em 0; break-inside: avoid; }
+  figure { margin: .8em 0 1em; text-align: center; break-inside: avoid; }
+  figure img, figure svg { max-width: 100%; border: 1px solid #d5dde8; }
+  figure img.tall { max-height: 15cm; }
+  figcaption { font-size: 9pt; color: #4b5563; margin-top: .3em; font-style: italic; }
+  .placeholder { border: 2px dashed #c2410c; color: #9a3412; background: #fff7ed; padding: 2.2cm 1cm; font-size: 10pt; font-style: normal; }
+  .todo { background: #fef08a; padding: 0 3px; }
+  .cover { height: 23cm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .cover h1 { border: 0; font-size: 30pt; margin: 0; break-before: auto; }
+  .cover .sub { font-size: 14pt; color: #374151; margin: .3em 0 1.4em; }
+  .cover table { width: 70%; margin: 1.2em auto; font-size: 10.5pt; }
+  .cover .meta { font-size: 11pt; color: #374151; line-height: 1.7; }
+  .refs p { text-align: left; padding-left: 2.2em; text-indent: -2.2em; margin: .3em 0; font-size: 9.5pt; }
+  .small { font-size: 9pt; }
+  .keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============================== 1. TITLE PAGE ============================== -->
+<section class="cover">
+  <h1>CampusBook</h1>
+  <div class="sub">A campus room and equipment booking system<br>Domain skin: <b>Classroom &amp; equipment booking</b></div>
+  <table>
+    <tr><th>Team member</th><th>Student #</th><th>Role</th></tr>
+    <tr><td>Yacoub Bakayoko</td><td>2431671</td><td>DevOps &amp; Documentation</td></tr>
+    <tr><td>Youcef Si-Ramdane</td><td>2330097</td><td>Backend</td></tr>
+    <tr><td>Mustafa Amin</td><td>2432352</td><td>Frontend</td></tr>
+  </table>
+  <div class="meta">
+    Final Project Report · Team 3 (Youstacoub)<br>
+    Course 420-U54-LA · Champlain Regional College · Fall 2026<br>
+    December 9, 2026<br><br>
+    Live application: https://t3-campusbook-mvc.azurewebsites.net<br>
+    API documentation: https://t3-campusbook-api.azurewebsites.net/swagger<br>
+    Source code: https://github.com/Rami38/CampusBook
+  </div>
+</section>
+
+<!-- ============================== 2. OVERVIEW ============================== -->
+<h1 class="newpage">2. Project overview</h1>
+<p>CampusBook is a web application that lets students and staff of the college reserve a room (study room, computer lab or meeting room) or borrow a piece of equipment (laptop, projector, camera or tripod) for a specific time slot. We chose the <b>classroom and equipment</b> domain skin because double-booked rooms and equipment that "disappears" without a record are everyday problems on campus. A member signs in, searches the available resources by category, building, minimum capacity and time slot, and submits a booking request. An administrator approves or rejects requests, manages resources and categories, and can cancel or archive any booking. The core guarantee of the system is that <b>two active bookings can never overlap on the same resource</b>, even when two people submit a request at the same moment. In line with the course requirements, nothing is ever physically deleted: retired resources and categories receive an end date, and bookings are marked as cancelled, rejected or archived so that a complete history remains in the database. The application is split into an ASP.NET Core MVC front end and a separate Web API, both deployed as Docker containers on Azure App Service with Azure SQL Database, Azure Key Vault and Application Insights.</p>
+
+<!-- ============================== 3. ARCHITECTURE ============================== -->
+<h1>3. System architecture</h1>
+<p>The solution follows a layered architecture in which the user interface, the HTTP API, the business rules and the data access are separate .NET projects. Figure 1 shows the components, how they communicate, and the authentication flow from ASP.NET Core Identity to the JSON Web Token (JWT) checked by the API.</p>
+
+<figure>
+<svg viewBox="0 0 960 560" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif" style="border:1px solid #d5dde8;background:#fff">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+  </defs>
+  <!-- Azure boundary -->
+  <rect x="190" y="20" width="755" height="525" rx="12" fill="#f5f9ff" stroke="#93b4dc" stroke-dasharray="6 4"/>
+  <text x="205" y="42" font-size="13" fill="#1d4f91" font-weight="700">Microsoft Azure · resource group t3-campusbook-rg</text>
+
+  <!-- Browser -->
+  <rect x="20" y="210" width="140" height="90" rx="8" fill="#ffffff" stroke="#475569"/>
+  <text x="90" y="245" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Browser</text>
+  <text x="90" y="265" text-anchor="middle" font-size="11" fill="#475569">Member or Admin</text>
+  <text x="90" y="282" text-anchor="middle" font-size="11" fill="#475569">(HTML forms)</text>
+
+  <!-- MVC -->
+  <rect x="230" y="150" width="230" height="215" rx="10" fill="#e8f0fb" stroke="#1d4f91" stroke-width="1.6"/>
+  <text x="345" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#183866">CampusBook.Mvc</text>
+  <text x="345" y="192" text-anchor="middle" font-size="10.5" fill="#334155">App Service t3-campusbook-mvc (container)</text>
+  <text x="245" y="218" font-size="11" fill="#0f172a">• Razor views + controllers</text>
+  <text x="245" y="238" font-size="11" fill="#0f172a">• ASP.NET Core Identity (login,</text>
+  <text x="257" y="254" font-size="11" fill="#0f172a">register, roles, auth cookie)</text>
+  <text x="245" y="274" font-size="11" fill="#0f172a">• JwtTokenService (signs JWT)</text>
+  <text x="245" y="294" font-size="11" fill="#0f172a">• ApiTokenHandler adds</text>
+  <text x="257" y="310" font-size="11" fill="#0f172a">"Authorization: Bearer &lt;JWT&gt;"</text>
+  <text x="245" y="330" font-size="11" fill="#0f172a">• CampusBookApiClient (typed</text>
+  <text x="257" y="346" font-size="11" fill="#0f172a">HttpClient)</text>
+
+  <!-- API -->
+  <rect x="560" y="150" width="230" height="140" rx="10" fill="#e8f0fb" stroke="#1d4f91" stroke-width="1.6"/>
+  <text x="675" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#183866">CampusBook.Api</text>
+  <text x="675" y="192" text-anchor="middle" font-size="10.5" fill="#334155">App Service t3-campusbook-api (container)</text>
+  <text x="575" y="218" font-size="11" fill="#0f172a">• JWT bearer validation</text>
+  <text x="575" y="238" font-size="11" fill="#0f172a">• [Authorize(Roles=...)] → 401/403</text>
+  <text x="575" y="258" font-size="11" fill="#0f172a">• Thin REST controllers, Swagger</text>
+  <text x="575" y="278" font-size="11" fill="#0f172a">• ProblemDetails 400/404/409</text>
+
+  <!-- Core + Data -->
+  <rect x="560" y="315" width="230" height="58" rx="8" fill="#fff7e6" stroke="#b7791f"/>
+  <text x="675" y="338" text-anchor="middle" font-size="13" font-weight="700" fill="#7c4a03">CampusBook.Core</text>
+  <text x="675" y="357" text-anchor="middle" font-size="10.5" fill="#4b3b1a">business rules · services · DTOs</text>
+  <rect x="560" y="390" width="230" height="58" rx="8" fill="#fff7e6" stroke="#b7791f"/>
+  <text x="675" y="413" text-anchor="middle" font-size="13" font-weight="700" fill="#7c4a03">CampusBook.Data</text>
+  <text x="675" y="432" text-anchor="middle" font-size="10.5" fill="#4b3b1a">EF Core DbContext · repositories</text>
+
+  <!-- SQL -->
+  <path d="M600,470 a75,12 0 0 0 150,0 v50 a75,12 0 0 1 -150,0 z" fill="#eef2ff" stroke="#4338ca"/>
+  <ellipse cx="675" cy="470" rx="75" ry="12" fill="#e0e7ff" stroke="#4338ca"/>
+  <text x="675" y="500" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">Azure SQL Database</text>
+  <text x="675" y="516" text-anchor="middle" font-size="10" fill="#312e81">t3-campusbook-db</text>
+
+  <!-- Key Vault + Insights -->
+  <rect x="820" y="60" width="115" height="60" rx="8" fill="#fefce8" stroke="#a16207"/>
+  <text x="877" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#713f12">Key Vault</text>
+  <text x="877" y="102" text-anchor="middle" font-size="9.5" fill="#713f12">t3-campusbook-kv</text>
+  <rect x="820" y="330" width="115" height="60" rx="8" fill="#f5f3ff" stroke="#6d28d9"/>
+  <text x="877" y="354" text-anchor="middle" font-size="12" font-weight="700" fill="#4c1d95">App Insights</text>
+  <text x="877" y="371" text-anchor="middle" font-size="9" fill="#4c1d95">t3-campusbook-insights</text>
+  <rect x="230" y="60" width="160" height="60" rx="8" fill="#f0fdf4" stroke="#15803d"/>
+  <text x="310" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Container Registry</text>
+  <text x="310" y="102" text-anchor="middle" font-size="9.5" fill="#14532d">t3campusbookacr</text>
+
+  <!-- arrows -->
+  <line x1="160" y1="245" x2="228" y2="245" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)" marker-start="url(#ar)"/>
+  <text x="194" y="236" text-anchor="middle" font-size="10" fill="#334155">HTTPS</text>
+  <text x="194" y="262" text-anchor="middle" font-size="9" fill="#334155">cookie</text>
+  <line x1="460" y1="215" x2="558" y2="215" stroke="#15803d" stroke-width="2.2" marker-end="url(#ag)"/>
+  <text x="509" y="206" text-anchor="middle" font-size="10" fill="#15803d" font-weight="700">HTTPS + JWT</text>
+  <line x1="558" y1="245" x2="460" y2="245" stroke="#334155" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="509" y="262" text-anchor="middle" font-size="10" fill="#334155">JSON / 4xx</text>
+  <line x1="675" y1="290" x2="675" y2="313" stroke="#334155" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="675" y1="373" x2="675" y2="388" stroke="#334155" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="675" y1="448" x2="675" y2="466" stroke="#334155" stroke-width="1.5" marker-end="url(#ar)"/>
+  <path d="M345,365 L345,495 L598,495" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="352" y="430" font-size="10" fill="#334155">Identity tables +</text>
+  <text x="352" y="444" font-size="10" fill="#334155">DataProtectionKeys (EF Core)</text>
+  <path d="M818,90 L460,160" fill="none" stroke="#a16207" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+  <path d="M845,120 L760,150" fill="none" stroke="#a16207" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+  <text x="560" y="118" font-size="9.5" fill="#713f12">secrets via managed identity (Key Vault references)</text>
+  <path d="M790,265 L835,330" fill="none" stroke="#6d28d9" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+  <path d="M460,330 C600,560 820,520 860,392" fill="none" stroke="#6d28d9" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+  <text x="868" y="410" font-size="9" fill="#4c1d95">telemetry</text>
+  <path d="M390,90 L520,90 L520,148" fill="none" stroke="#15803d" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <text x="400" y="82" font-size="9.5" fill="#14532d">images pulled on restart</text>
+
+  <!-- auth flow legend -->
+  <rect x="20" y="380" width="300" height="160" rx="8" fill="#ffffff" stroke="#15803d"/>
+  <text x="32" y="400" font-size="11.5" font-weight="700" fill="#14532d">Authentication flow</text>
+  <text x="32" y="420" font-size="10" fill="#0f172a">1. User signs in on the MVC app (Identity).</text>
+  <text x="32" y="437" font-size="10" fill="#0f172a">2. Identity issues an encrypted auth cookie.</text>
+  <text x="32" y="454" font-size="10" fill="#0f172a">3. For each API call, JwtTokenService signs a JWT</text>
+  <text x="44" y="469" font-size="10" fill="#0f172a">(sub = user id, role, 60 min, HMAC-SHA256).</text>
+  <text x="32" y="486" font-size="10" fill="#0f172a">4. ApiTokenHandler sends it as a Bearer token.</text>
+  <text x="32" y="503" font-size="10" fill="#0f172a">5. The API validates issuer, audience, lifetime</text>
+  <text x="44" y="518" font-size="10" fill="#0f172a">and signature, then checks the role:</text>
+  <text x="44" y="533" font-size="10" fill="#0f172a">no/invalid token → 401, wrong role → 403.</text>
+</svg>
+<figcaption>Figure 1. Architecture of CampusBook on Azure, with the Identity → JWT → API authentication flow.</figcaption>
+</figure>
+
+<h2>3.1 Solution structure</h2>
+<table>
+  <tr><th style="width:22%">Project</th><th>What lives there</th><th style="width:30%">Why it is separate</th></tr>
+  <tr><td><code>CampusBook.Core</code></td><td>Entities (<code>Building</code>, <code>Category</code>, <code>Resource</code>, <code>Reservation</code>), DTOs and mappings, repository interfaces, <code>IClock</code>, domain exceptions, and the services that hold <b>all business rules</b>: <code>ReservationService</code>, <code>ResourceService</code>, <code>CategoryService</code>.</td><td>Has no reference to EF Core or ASP.NET, so the rules cannot leak into controllers and can be unit-tested in isolation.</td></tr>
+  <tr><td><code>CampusBook.Data</code></td><td><code>CampusBookDbContext</code>, Code-First migrations and seed data, repository implementations, and <code>AddCampusBook()</code>, which registers the context, repositories and services for dependency injection.</td><td>The only project that knows about SQL Server. Swapping the provider (e.g. InMemory in tests) touches nothing else.</td></tr>
+  <tr><td><code>CampusBook.Api</code></td><td>Thin REST controllers, JWT bearer authentication, role-based authorization, Swagger/OpenAPI with XML comments, and an exception handler that maps domain exceptions to HTTP status codes.</td><td>Single entry point to the booking data; any client (MVC, Swagger, tests) gets the same rules and security.</td></tr>
+  <tr><td><code>CampusBook.Mvc</code></td><td>Razor views and controllers, ASP.NET Core Identity (accounts and roles), the identity seeder, <code>JwtTokenService</code>, <code>ApiTokenHandler</code> and the typed <code>CampusBookApiClient</code>.</td><td>Owns the user experience and the login; never touches the booking tables directly.</td></tr>
+  <tr><td><code>CampusBook.Tests</code></td><td>xUnit unit tests for the three services and integration tests that start the real API in memory.</td><td>Runs in CI on every pull request.</td></tr>
+</table>
+
+<h2>3.2 Key design decisions</h2>
+<p><b>MVC front end and a separate Web API.</b> Keeping the API separate from the MVC application means that every booking, whether it comes from a web page, from Swagger or from a test, goes through the same endpoints, the same role checks and the same business rules. The MVC application is just another client: it holds no booking logic and no direct access to the booking tables, which keeps the presentation layer thin and makes the API reusable by a future mobile or calendar client. It also lets the two parts be deployed, scaled and monitored independently, each in its own container. The cost is an extra network hop and the need to carry the user's identity from the MVC app to the API, which we solve with a short-lived JWT (Section 5.3).</p>
+<p><b>Dependency injection.</b> ASP.NET Core's built-in container wires every layer together [2]. The Data project registers the <code>DbContext</code>, the repositories (<code>IReservationRepository</code>, <code>IResourceRepository</code>, <code>ILookupRepository</code>) and the services as <i>scoped</i> objects, so each HTTP request gets its own unit of work. Services depend only on interfaces and on <code>IClock</code>, which lets the tests inject EF Core InMemory repositories and a fixed clock so that results never depend on the real date. In the MVC application, a typed <code>HttpClient</code> is registered with a <code>DelegatingHandler</code> that attaches the token, so controllers never deal with authentication headers.</p>
+<p><b>Conflict detection.</b> Two time intervals overlap if and only if <code>newStart &lt; existingEnd &amp;&amp; newEnd &gt; existingStart</code>. This single condition covers every overlap case (inside, around, partial on either side) while still allowing back-to-back bookings, because an interval that ends at 10:00 does not overlap one that starts at 10:00. The rule lives in <code>ReservationService</code> and only considers <i>active</i> bookings (not cancelled, rejected or archived). A naive "check, then insert" is not safe when two requests arrive at the same moment: both can pass the check before either saves. We therefore run the check and the insert inside a <b>Serializable</b> SQL Server transaction wrapped in EF Core's execution strategy [8], [9]. SQL Server's range locks make the second transaction wait or fail with a deadlock (error 1205); the retry policy re-runs it, it then sees the first booking, and the API returns HTTP 409. A composite index on <code>(ResourceId, Start, End)</code> keeps the overlap query fast.</p>
+
+<!-- ============================== 4. DATA MODEL ============================== -->
+<h1>4. Data model</h1>
+<p>The database is a single Azure SQL database shared by two EF Core contexts: <code>CampusBookDbContext</code> (Data project) for the booking tables, and <code>ApplicationDbContext</code> (MVC project) for the ASP.NET Core Identity tables and the data-protection keys. A reservation stores the Identity user id as text; because the two contexts are independent, this is a logical link (shown dashed in Figure 2) rather than a database foreign key.</p>
+
+<figure>
+<svg viewBox="0 0 960 470" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif" style="border:1px solid #d5dde8;background:#fff" font-size="11">
+  <defs>
+    <marker id="one" viewBox="0 0 12 12" refX="2" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M2,1 L2,11 M6,1 L6,11" stroke="#334155" stroke-width="1.3"/></marker>
+    <marker id="many" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" orient="auto"><path d="M13,6 L1,1 M13,6 L1,11 M13,6 L1,6" stroke="#334155" stroke-width="1.3" fill="none"/></marker>
+  </defs>
+  <!-- Building -->
+  <g><rect x="20" y="30" width="200" height="118" fill="#fff" stroke="#1d4f91"/><rect x="20" y="30" width="200" height="24" fill="#1d4f91"/>
+  <text x="30" y="47" fill="#fff" font-weight="700">Building</text>
+  <text x="30" y="72">🔑 Id : int</text><text x="30" y="90">Code : nvarchar(10), unique</text><text x="30" y="108">Name : nvarchar(100)</text><text x="30" y="126">EndDate : datetime2?</text><text x="30" y="142" fill="#64748b" font-size="10">(soft delete)</text></g>
+  <!-- Category -->
+  <g><rect x="20" y="250" width="200" height="118" fill="#fff" stroke="#1d4f91"/><rect x="20" y="250" width="200" height="24" fill="#1d4f91"/>
+  <text x="30" y="267" fill="#fff" font-weight="700">Category</text>
+  <text x="30" y="292">🔑 Id : int</text><text x="30" y="310">Name : nvarchar(60)</text><text x="30" y="328">Kind : Room | Equipment</text><text x="30" y="346">EndDate : datetime2?</text><text x="30" y="362" fill="#64748b" font-size="10">(soft delete)</text></g>
+  <!-- Resource -->
+  <g><rect x="320" y="120" width="220" height="172" fill="#fff" stroke="#1d4f91"/><rect x="320" y="120" width="220" height="24" fill="#1d4f91"/>
+  <text x="330" y="137" fill="#fff" font-weight="700">Resource</text>
+  <text x="330" y="162">🔑 Id : int</text><text x="330" y="180">Name : nvarchar(100)</text><text x="330" y="198">Description : nvarchar(500)?</text><text x="330" y="216">Capacity : int? (rooms only)</text><text x="330" y="234">🔗 CategoryId : int</text><text x="330" y="252">🔗 BuildingId : int</text><text x="330" y="270">EndDate : datetime2?</text><text x="330" y="286" fill="#64748b" font-size="10">(retired when set)</text></g>
+  <!-- Reservation -->
+  <g><rect x="640" y="90" width="300" height="236" fill="#fff" stroke="#1d4f91"/><rect x="640" y="90" width="300" height="24" fill="#1d4f91"/>
+  <text x="650" y="107" fill="#fff" font-weight="700">Reservation (booking)</text>
+  <text x="650" y="132">🔑 Id : int</text><text x="650" y="150">🔗 ResourceId : int</text><text x="650" y="168">UserId : nvarchar(450) (Identity user)</text><text x="650" y="186">Start : datetime2</text><text x="650" y="204">End : datetime2</text><text x="650" y="222">Purpose : nvarchar(200)?</text><text x="650" y="240">Status : Pending | Approved | Rejected</text><text x="650" y="258">CreatedAt : datetime2</text><text x="650" y="276">CancelledAt : datetime2?</text><text x="650" y="294">ArchivedAt : datetime2?</text><text x="650" y="314" fill="#64748b" font-size="10">index (ResourceId, Start, End) · index (UserId)</text></g>
+  <!-- Identity -->
+  <rect x="630" y="352" width="320" height="108" fill="#f8fafc" stroke="#64748b" stroke-dasharray="5 3"/>
+  <text x="640" y="370" fill="#334155" font-weight="700">ASP.NET Core Identity (ApplicationDbContext)</text>
+  <g><rect x="642" y="380" width="96" height="70" fill="#fff" stroke="#475569"/><text x="650" y="396" font-weight="700">AspNetUsers</text><text x="650" y="413" font-size="10">🔑 Id</text><text x="650" y="428" font-size="10">Email, UserName</text><text x="650" y="443" font-size="10">PasswordHash</text></g>
+  <g><rect x="748" y="380" width="96" height="70" fill="#fff" stroke="#475569"/><text x="752" y="396" font-weight="700">AspNetUserRoles</text><text x="756" y="413" font-size="10">🔗 UserId</text><text x="756" y="428" font-size="10">🔗 RoleId</text></g>
+  <g><rect x="854" y="380" width="88" height="70" fill="#fff" stroke="#475569"/><text x="860" y="396" font-weight="700">AspNetRoles</text><text x="860" y="413" font-size="10">🔑 Id</text><text x="860" y="428" font-size="10">Name: Admin,</text><text x="860" y="443" font-size="10">Member</text></g>
+  <rect x="320" y="352" width="220" height="56" fill="#f8fafc" stroke="#64748b"/>
+  <text x="330" y="370" font-weight="700">DataProtectionKeys</text><text x="330" y="387" font-size="10">🔑 Id · FriendlyName · Xml</text><text x="330" y="401" font-size="10" fill="#64748b">cookie/antiforgery keys (survive restarts)</text>
+  <!-- relationships -->
+  <path d="M220,89 L270,89 L270,200 L318,200" fill="none" stroke="#334155" stroke-width="1.3" marker-start="url(#one)" marker-end="url(#many)"/>
+  <text x="228" y="83" font-size="10" fill="#334155">1</text><text x="300" y="195" font-size="10" fill="#334155">*</text>
+  <path d="M220,309 L270,309 L270,240 L318,240" fill="none" stroke="#334155" stroke-width="1.3" marker-start="url(#one)" marker-end="url(#many)"/>
+  <text x="228" y="303" font-size="10" fill="#334155">1</text><text x="300" y="235" font-size="10" fill="#334155">*</text>
+  <path d="M540,175 L638,175" fill="none" stroke="#334155" stroke-width="1.3" marker-start="url(#one)" marker-end="url(#many)"/>
+  <text x="548" y="168" font-size="10" fill="#334155">1</text><text x="622" y="168" font-size="10" fill="#334155">*</text>
+  <path d="M690,378 L690,328" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 3" marker-start="url(#one)" marker-end="url(#many)"/>
+  <text x="698" y="346" font-size="10" fill="#475569">logical link (UserId)</text>
+  <line x1="738" y1="415" x2="748" y2="415" stroke="#475569"/><line x1="844" y1="415" x2="854" y2="415" stroke="#475569"/>
+</svg>
+<figcaption>Figure 2. Entity-relationship diagram. 🔑 primary key, 🔗 foreign key. All foreign keys use <code>ON DELETE RESTRICT</code>.</figcaption>
+</figure>
+
+<h2>4.1 Entities</h2>
+<table class="keep">
+  <tr><th colspan="3">Building — a campus building (seeded: A and B)</th></tr>
+  <tr><th style="width:24%">Field</th><th style="width:28%">Type</th><th>Notes / relationships</th></tr>
+  <tr><td>Id</td><td>int, PK, identity</td><td>One building has many resources.</td></tr>
+  <tr><td>Code</td><td>nvarchar(10), required, unique</td><td>Short code shown in the UI ("A", "B").</td></tr>
+  <tr><td>Name</td><td>nvarchar(100), required</td><td></td></tr>
+  <tr><td>EndDate</td><td>datetime2, nullable</td><td>Soft delete: set when the building is retired.</td></tr>
+</table>
+<table class="keep">
+  <tr><th colspan="3">Category — the type of a resource (Study Room, Laptop, ...)</th></tr>
+  <tr><th style="width:24%">Field</th><th style="width:28%">Type</th><th>Notes / relationships</th></tr>
+  <tr><td>Id</td><td>int, PK, identity</td><td>One category has many resources.</td></tr>
+  <tr><td>Name</td><td>nvarchar(60), required</td><td>Validated as non-empty by <code>CategoryService</code>.</td></tr>
+  <tr><td>Kind</td><td>enum <code>ResourceKind</code>, stored as nvarchar(20)</td><td><code>Room</code> or <code>Equipment</code>; stored as text so the database stays readable.</td></tr>
+  <tr><td>EndDate</td><td>datetime2, nullable</td><td>Retired categories are hidden from lists and cannot be used for new or edited resources.</td></tr>
+</table>
+<table class="keep">
+  <tr><th colspan="3">Resource — something that can be booked: a room or a piece of equipment</th></tr>
+  <tr><th style="width:24%">Field</th><th style="width:28%">Type</th><th>Notes / relationships</th></tr>
+  <tr><td>Id</td><td>int, PK, identity</td><td>One resource has many reservations.</td></tr>
+  <tr><td>Name / Description</td><td>nvarchar(100) / nvarchar(500)</td><td>e.g. "A-101", "Laptop #1 — Dell".</td></tr>
+  <tr><td>Capacity</td><td>int, nullable (1–500)</td><td>Number of people for rooms; null for equipment.</td></tr>
+  <tr><td>CategoryId</td><td>int, FK → Category</td><td>Required, restrict on delete.</td></tr>
+  <tr><td>BuildingId</td><td>int, FK → Building</td><td>Required, restrict on delete.</td></tr>
+  <tr><td>EndDate</td><td>datetime2, nullable</td><td>Retired resources cannot be booked; their past bookings are kept.</td></tr>
+</table>
+<table class="keep">
+  <tr><th colspan="3">Reservation — a booking of one resource by one user for one time slot</th></tr>
+  <tr><th style="width:24%">Field</th><th style="width:28%">Type</th><th>Notes / relationships</th></tr>
+  <tr><td>Id</td><td>int, PK, identity</td><td></td></tr>
+  <tr><td>ResourceId</td><td>int, FK → Resource</td><td>Required, restrict on delete.</td></tr>
+  <tr><td>UserId</td><td>nvarchar(450), required, indexed</td><td>Identity user id, taken from the JWT <code>sub</code> claim, never from the request body.</td></tr>
+  <tr><td>Start / End</td><td>datetime2</td><td>End must be after Start, in the future, at most 8 hours long. Indexed with ResourceId for the conflict check.</td></tr>
+  <tr><td>Purpose</td><td>nvarchar(200), nullable</td><td>Free text shown to the admin.</td></tr>
+  <tr><td>Status</td><td>nvarchar, required</td><td><code>Pending</code> on creation; an admin sets <code>Approved</code> or <code>Rejected</code>. A pending booking already holds the slot.</td></tr>
+  <tr><td>CreatedAt</td><td>datetime2</td><td>Set from <code>IClock</code>.</td></tr>
+  <tr><td>CancelledAt / ArchivedAt</td><td>datetime2, nullable</td><td>Soft delete. A booking is <i>active</i> only if both are null and it is not rejected.</td></tr>
+</table>
+<p>The Identity tables (<code>AspNetUsers</code>, <code>AspNetRoles</code>, <code>AspNetUserRoles</code>, ...) are the standard ASP.NET Core Identity schema [3]. Two roles exist, <code>Admin</code> and <code>Member</code>. The <code>DataProtectionKeys</code> table stores the keys that encrypt the login cookie and the anti-forgery tokens (Section 6.3).</p>
+
+<h2>4.2 Migrations strategy and seed data</h2>
+<p>The database is created entirely <b>Code First</b>: no table is ever created by hand [5]. Each context has its own migrations: <code>InitialCreate</code> and <code>AddBookingApproval</code> for the booking schema, and <code>CreateIdentitySchema</code> and <code>DataProtectionKeys</code> for the MVC context. Both applications call <code>Database.Migrate()</code> at startup, so a new environment (a teammate's laptop, Docker Compose or Azure) gets an up-to-date schema simply by starting the apps; the API can skip this with <code>Database__MigrateOnStartup=false</code>, which the integration tests use. <code>AddBookingApproval</code> adds the <code>Status</code> column with a default of <code>Approved</code> so that existing bookings keep their meaning.</p>
+<p>Seed data is defined with EF Core's <code>HasData</code> [6] so it is part of the migrations and identical everywhere: 2 buildings, 7 categories, 20 resources (8 rooms and 12 equipment items), and 5 sample bookings on A-101 and other resources, including two back-to-back bookings and one cancelled booking to demonstrate the conflict rule. The Identity seeder creates the two roles, one administrator (<code>admin@campusbook.test</code>) and three members (<code>member1..3@campusbook.test</code>) with fixed ids that match the seeded bookings. Their password comes from configuration (<code>Seed:DefaultPassword</code>), which is a user secret locally and a Key Vault secret on Azure, never a value in the repository.</p>
+
+<!-- ============================== 5. API ============================== -->
+<h1>5. API specification</h1>
+<p>All endpoints require a valid JWT unless stated otherwise. Errors are returned as RFC 9457 Problem Details [7] (<code>application/problem+json</code>) by a central exception handler: <code>BusinessRuleException</code> → 400, <code>ForbiddenException</code> → 403, <code>NotFoundException</code> → 404 and <code>BookingConflictException</code> → 409. Missing or invalid tokens give 401. Every endpoint is documented in Swagger from XML comments, with its possible response codes [17].</p>
+
+<table>
+  <tr><th style="width:7%">Method</th><th style="width:27%">Path</th><th style="width:11%">Role</th><th style="width:20%">Request body</th><th style="width:16%">Success</th><th>Errors</th></tr>
+  <tr><td>GET</td><td><code>/api/resources?categoryId&amp;buildingId&amp;minCapacity&amp;from&amp;to</code></td><td>Member, Admin</td><td>—</td><td>200 <code>ResourceDto[]</code> (only resources free for the whole slot when <code>from/to</code> are given)</td><td>400, 401</td></tr>
+  <tr><td>GET</td><td><code>/api/resources/{id}</code></td><td>Member, Admin</td><td>—</td><td>200 <code>ResourceDto</code></td><td>401, 404</td></tr>
+  <tr><td>POST</td><td><code>/api/resources</code></td><td>Admin</td><td><code>{name, description, capacity, categoryId, buildingId}</code></td><td>201 <code>ResourceDto</code></td><td>400, 401, 403, 404</td></tr>
+  <tr><td>PUT</td><td><code>/api/resources/{id}</code></td><td>Admin</td><td>same as POST</td><td>200 <code>ResourceDto</code></td><td>400, 401, 403, 404</td></tr>
+  <tr><td>POST</td><td><code>/api/resources/{id}/retire</code></td><td>Admin</td><td>—</td><td>204</td><td>401, 403, 404</td></tr>
+  <tr><td>GET</td><td><code>/api/buildings</code></td><td>Member, Admin</td><td>—</td><td>200 <code>BuildingDto[]</code></td><td>401</td></tr>
+  <tr><td>GET</td><td><code>/api/categories?includeRetired</code></td><td>Member, Admin</td><td>—</td><td>200 <code>CategoryDto[]</code></td><td>401</td></tr>
+  <tr><td>POST</td><td><code>/api/categories</code></td><td>Admin</td><td><code>{name, kind}</code></td><td>201 <code>CategoryDto</code></td><td>400, 401, 403</td></tr>
+  <tr><td>PUT</td><td><code>/api/categories/{id}</code></td><td>Admin</td><td><code>{name, kind}</code></td><td>200 <code>CategoryDto</code></td><td>400, 401, 403, 404</td></tr>
+  <tr><td>POST</td><td><code>/api/categories/{id}/retire</code></td><td>Admin</td><td>—</td><td>204</td><td>401, 403, 404</td></tr>
+  <tr><td>GET</td><td><code>/api/reservations/mine</code></td><td>Member, Admin</td><td>—</td><td>200 <code>ReservationDto[]</code> (caller's bookings)</td><td>401</td></tr>
+  <tr><td>GET</td><td><code>/api/reservations?includeArchived</code></td><td>Admin</td><td>—</td><td>200 <code>ReservationDto[]</code> (all users)</td><td>401, 403</td></tr>
+  <tr><td>POST</td><td><code>/api/reservations</code></td><td>Member, Admin</td><td><code>{resourceId, start, end, purpose}</code></td><td>201 <code>ReservationDto</code>, status <code>Pending</code></td><td>400, 401, 404, <b>409</b></td></tr>
+  <tr><td>POST</td><td><code>/api/reservations/{id}/approve</code> and <code>/reject</code></td><td>Admin</td><td>—</td><td>204</td><td>400 (not pending), 401, 403, 404</td></tr>
+  <tr><td>POST</td><td><code>/api/reservations/{id}/cancel</code></td><td>Owner or Admin</td><td>—</td><td>204</td><td>400 (already cancelled), 401, 403, 404</td></tr>
+  <tr><td>POST</td><td><code>/api/reservations/{id}/archive</code></td><td>Admin</td><td>—</td><td>204</td><td>401, 403, 404</td></tr>
+  <tr><td>GET</td><td><code>/health</code></td><td>Anonymous</td><td>—</td><td>200 <code>"ok"</code></td><td>—</td></tr>
+  <tr><td>POST</td><td><code>/api/dev/token?role=Admin|Member</code></td><td>Anonymous, <b>Development only</b></td><td>—</td><td>200 <code>{token}</code> for Swagger testing</td><td>404 outside Development</td></tr>
+</table>
+
+<h2>5.1 Worked example: creating a booking, including a conflict</h2>
+<p>The following requests were sent to the API running locally with Docker Compose on December 9, 2026, using a member token. The responses are copied verbatim (the long user id and trace ids are real values).</p>
+<pre><b>POST /api/reservations</b>                       Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+{ "resourceId": 1, "start": "2026-12-14T10:00:00", "end": "2026-12-14T11:00:00", "purpose": "Group study" }
+
+<b>HTTP/1.1 201 Created</b>     Location: /api/reservations/6
+{"id":6,"resourceId":1,"resourceName":"A-101","userId":"9e224968-33e4-4652-b7b7-8f1b4d4e1a01",
+ "start":"2026-12-14T10:00:00","end":"2026-12-14T11:00:00","purpose":"Group study",
+ "createdAt":"2026-12-09T14:14:08.8238799+00:00","cancelledAt":null,"archivedAt":null,"status":"Pending"}</pre>
+<pre><b>POST /api/reservations</b>      (overlaps 10:30–11:00 with booking 6)
+{ "resourceId": 1, "start": "2026-12-14T10:30:00", "end": "2026-12-14T11:30:00", "purpose": "Exam prep" }
+
+<b>HTTP/1.1 409 Conflict</b>     Content-Type: application/problem+json
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.10",
+ "title":"A-101 is already booked during that time.","status":409,
+ "traceId":"00-f715c2b3f7ee15d9e16c0343400c61f1-d8af4a7b52d8823f-00"}</pre>
+<p>A back-to-back request for 11:00–12:00 on the same room returns <b>201 Created</b> (booking 7), a request with the end before the start returns <b>400</b> with the title "End time must be after start time.", and the same request without a token returns <b>401</b> with an empty body. In the MVC application the 409 message is shown to the user as an error banner on the search page.</p>
+
+<h2>5.2 Swagger documentation</h2>
+<figure>
+  <img src="img/swagger.png" alt="Swagger UI" style="max-height:9cm">
+  <figcaption>Figure 3. Swagger UI of the deployed API (https://t3-campusbook-api.azurewebsites.net/swagger), generated from XML comments.</figcaption>
+</figure>
+
+<h2>5.3 JWT flow: how the MVC app obtains and attaches tokens</h2>
+<p>The user never sees or handles a token. They sign in on the MVC application with ASP.NET Core Identity, which stores an encrypted authentication cookie in the browser [3]. When a controller calls the API through <code>CampusBookApiClient</code>, the request passes through <code>ApiTokenHandler</code>, a <code>DelegatingHandler</code> registered on the typed <code>HttpClient</code>. The handler reads the signed-in user from <code>HttpContext</code>, and <code>JwtTokenService</code> loads the user and their roles from Identity and builds a JWT [4] with the claims <code>sub</code> (Identity user id), <code>email</code>, <code>jti</code> (unique id) and one <code>role</code> claim per role. The token is signed with HMAC-SHA256 using the shared key <code>Jwt:Key</code>, has issuer <code>CampusBook</code>, audience <code>CampusBook.Api</code>, and expires after 60 minutes. The handler sets <code>Authorization: Bearer &lt;token&gt;</code> and forwards the request over HTTPS.</p>
+<p>On the API side, the JWT bearer middleware validates the signature, issuer, audience and lifetime. Claim mapping is turned off (<code>MapInboundClaims = false</code>) and the name and role claim types are set to <code>sub</code> and <code>role</code>, so <code>[Authorize(Roles = "Admin")]</code> works directly with our claims. Controllers read the user id only from the token (<code>User.UserId()</code>); a client cannot book or cancel on behalf of someone else by changing the request body. Because the key is the only shared secret, it is stored once in Key Vault and injected into both applications (Section 7.2).</p>
+
+<!-- ============================== 6. TESTING ============================== -->
+<h1>6. Testing</h1>
+<h2>6.1 Test strategy</h2>
+<p><b>Unit tests</b> target the three services in the Core project, because that is where every business rule lives. They use real repositories on the EF Core InMemory provider and a fake <code>IClock</code> fixed at December 1, 2026, so date-based rules ("not in the past") give the same result on any day. <b>Integration tests</b> start the complete API in memory with <code>WebApplicationFactory</code> [10], replace SQL Server with InMemory, and sign test JWTs with a test key. They verify what unit tests cannot: routing, JSON binding, authentication, role checks and the mapping of exceptions to 401, 403, 409 and 201. Concurrency is unit-tested by firing two overlapping bookings in parallel from two separate <code>DbContext</code> instances; with the InMemory provider this exercises the service logic, while the serializable locking itself relies on SQL Server's documented behaviour [9]. All 58 tests run in GitHub Actions on every pull request, together with a Docker build of both images.</p>
+
+<h2>6.2 Main tests</h2>
+<p>The table lists the most important tests; conflict-detection and cancellation tests are highlighted. The full list is in Appendix B.</p>
+<table>
+  <tr><th style="width:38%">Test</th><th style="width:20%">Target</th><th>What it verifies</th></tr>
+  <tr style="background:#fff8db"><td><code>Overlaps_FollowsTheConflictRule</code> (×8 cases)</td><td>ReservationService</td><td>Truth table of the overlap condition: inside, around, partial overlaps, identical slot, and back-to-back on both sides.</td></tr>
+  <tr style="background:#fff8db"><td><code>Create_OverlappingSlot_ThrowsConflict</code></td><td>ReservationService</td><td>A booking that overlaps an active booking on the same resource is refused.</td></tr>
+  <tr style="background:#fff8db"><td><code>Create_BackToBack_IsAllowed</code></td><td>ReservationService</td><td>A booking starting exactly when another ends is accepted.</td></tr>
+  <tr style="background:#fff8db"><td><code>Create_SameTimeDifferentResource_IsAllowed</code></td><td>ReservationService</td><td>The rule is per resource.</td></tr>
+  <tr style="background:#fff8db"><td><code>Create_OverCancelledBooking_IsAllowed</code></td><td>ReservationService</td><td>A cancelled booking no longer blocks its slot.</td></tr>
+  <tr style="background:#fff8db"><td><code>Create_ConcurrentOverlappingRequests_OnlyOneSucceeds</code></td><td>ReservationService + repository</td><td>Two simultaneous overlapping requests: exactly one succeeds, the other gets a conflict, one row in the database.</td></tr>
+  <tr style="background:#fff8db"><td><code>Decide_RejectPendingBooking_ReleasesSlot</code></td><td>ReservationService</td><td>Rejecting a pending booking frees the slot for others.</td></tr>
+  <tr style="background:#e7f6ec"><td><code>Cancel_OwnBooking_SetsCancelledAt</code></td><td>ReservationService</td><td>Cancelling sets <code>CancelledAt</code> and keeps the row (soft delete).</td></tr>
+  <tr style="background:#e7f6ec"><td><code>Cancel_SomeoneElsesBooking_AsMember_ThrowsForbidden</code></td><td>ReservationService</td><td>A member cannot cancel another member's booking.</td></tr>
+  <tr style="background:#e7f6ec"><td><code>Cancel_SomeoneElsesBooking_AsAdmin_Succeeds</code></td><td>ReservationService</td><td>An admin can cancel any booking.</td></tr>
+  <tr><td><code>Archive_KeepsRowButHidesItFromLists</code></td><td>ReservationService</td><td>Archived bookings disappear from lists but stay in the table.</td></tr>
+  <tr><td><code>Create_InThePast_Throws</code>, <code>Create_TooLong_Throws</code>, <code>Create_EndBeforeStart_Throws</code></td><td>ReservationService</td><td>Input rules: future slots only, at most 8 hours, end after start.</td></tr>
+  <tr><td><code>Search_WithTimeSlot_ReturnsOnlyResourcesFreeForWholeSlot</code></td><td>ResourceService</td><td>Search hides resources that are busy at any point of the requested slot.</td></tr>
+  <tr><td><code>Retire_SetsEndDateOnceAndKeepsBookings</code></td><td>ResourceService</td><td>Retiring is a soft delete and never removes bookings.</td></tr>
+  <tr><td><code>RetiredCategory_BlocksResourceCreateAndUpdate</code></td><td>CategoryService</td><td>A retired category cannot be assigned to resources.</td></tr>
+  <tr><td><code>GetResources_WithoutToken_Returns401</code></td><td>API (integration)</td><td>No token → 401.</td></tr>
+  <tr><td><code>CreateResource_WithMemberToken_Returns403</code></td><td>API (integration)</td><td>Member on an admin endpoint → 403.</td></tr>
+  <tr style="background:#fff8db"><td><code>CreateReservation_OverlappingReturns409_AndBackToBackReturns201</code></td><td>API (integration)</td><td>The conflict rule end to end over HTTP.</td></tr>
+  <tr style="background:#e7f6ec"><td><code>CancelReservation_SomeoneElsesAsMember_Returns403</code> / <code>...AsAdmin_Returns204</code></td><td>API (integration)</td><td>Cancellation permissions end to end.</td></tr>
+  <tr><td><code>BookingApproval_RequiresAdmin_AndUpdatesStatus</code></td><td>API (integration)</td><td>Only admins can approve; the status changes.</td></tr>
+</table>
+
+<h2>6.3 Running the tests, current status and a failure we debugged</h2>
+<p>Tests run with <code>dotnet test</code> from the repository root (no database or secrets needed). On December 9, 2026, all <b>58 tests pass</b> locally and in CI (Figure 4): 27 in <code>ReservationServiceTests</code>, 13 in <code>ResourceServiceTests</code>, 10 in <code>CategoryServiceTests</code> and 8 in <code>ApiIntegrationTests</code>.</p>
+<figure>
+  <img src="img/test-output.png" alt="dotnet test output" style="max-height:8cm">
+  <figcaption>Figure 4. Output of <code>dotnet test</code> (filtered to the conflict and cancellation tests, then the summary): 58 passed.</figcaption>
+</figure>
+<p><b>Notable failure: users logged out and forms rejected after every deployment.</b> After the first Azure deployment, logging in and registering failed intermittently even though the same code worked locally, and the failures always followed a container restart or a redeployment. The cause was ASP.NET Core Data Protection: by default it stores the keys that encrypt the login cookie and anti-forgery tokens on the local file system [14], which in a container is lost on every restart or redeployment. Any page opened before the restart then carried a token that the new container could not decrypt. We fixed it by persisting the keys in the database (<code>PersistKeysToDbContext</code> and a new <code>DataProtectionKeys</code> table) so that every container instance shares them. A second issue was found while testing the Docker fallback on a clean machine: the API and the MVC app both tried to create the empty database at the same time, and the one that lost crashed with SQL error 1801 ("database already exists"). Adding <code>restart: on-failure</code> to both services in Docker Compose solved it, and we verified it by starting from an empty volume.</p>
+
+<!-- ============================== 7. DEPLOYMENT ============================== -->
+<h1>7. Deployment and operations</h1>
+<h2>7.1 Local setup with Docker Compose</h2>
+<p>The following steps start the full system (SQL Server, API and MVC) on any machine with Docker Desktop and Git, without installing .NET [15].</p>
+<ol>
+  <li>Clone the repository: <code>git clone https://github.com/Rami38/CampusBook.git</code> and <code>cd CampusBook</code>.</li>
+  <li>Create the environment file: <code>Copy-Item .env.example .env</code> (or <code>cp</code> on macOS/Linux). Edit the three values: <code>SA_PASSWORD</code> (8+ characters with upper case, lower case, digit and symbol), <code>JWT_KEY</code> (at least 32 characters) and <code>SEED_PASSWORD</code> (6+ characters with upper case, lower case, digit and symbol, used by the four demo accounts). <code>.env</code> is git-ignored.</li>
+  <li>Build and start: <code>docker compose up --build</code>. The first start takes 1–2 minutes (SQL Server boots, then migrations and seed data run). One "database already exists" error in the logs is expected; Docker restarts that container automatically.</li>
+  <li>Open http://localhost:5000 and sign in as <code>admin@campusbook.test</code> or <code>member1@campusbook.test</code> with the <code>SEED_PASSWORD</code>. Swagger is at http://localhost:5001/swagger; in this Development setup, <code>POST /api/dev/token?role=Admin</code> returns a token for the Authorize button.</li>
+  <li>Stop with <code>docker compose down</code> (add <code>-v</code> to delete the local database).</li>
+</ol>
+<p>Developers can also run the two projects with <code>dotnet run</code> against SQL Server LocalDB after setting <code>Jwt:Key</code> and <code>Seed:DefaultPassword</code> with <code>dotnet user-secrets</code>, as described in the README.</p>
+
+<h2>7.2 Azure deployment</h2>
+<p>All resources live in the resource group <code>t3-campusbook-rg</code> and are created by <code>scripts/azure-setup.ps1</code>, which is safe to run again (it only creates what is missing). Our Azure for Students subscription only allows five regions and has no App Service quota in France Central, so the web apps run in Sweden Central and the other resources in France Central.</p>
+<table>
+  <tr><th>Purpose</th><th>Azure service and tier</th><th>Resource name</th><th>Region</th></tr>
+  <tr><td>MVC web app</td><td>App Service, Linux container</td><td><code>t3-campusbook-mvc</code></td><td>Sweden Central</td></tr>
+  <tr><td>Web API</td><td>App Service, Linux container</td><td><code>t3-campusbook-api</code></td><td>Sweden Central</td></tr>
+  <tr><td>Hosting plan</td><td>App Service plan, Linux B1</td><td><code>t3-campusbook-plan</code></td><td>Sweden Central</td></tr>
+  <tr><td>Database</td><td>Azure SQL Database, Basic</td><td><code>t3-campusbook-db</code> on server <code>t3-campusbook-sqlsrv</code></td><td>France Central</td></tr>
+  <tr><td>Monitoring</td><td>Application Insights</td><td><code>t3-campusbook-insights</code></td><td>France Central</td></tr>
+  <tr><td>Secrets</td><td>Key Vault (RBAC)</td><td><code>t3-campusbook-kv</code></td><td>France Central</td></tr>
+  <tr><td>Docker images</td><td>Container Registry, Basic</td><td><code>t3campusbookacr</code></td><td>France Central</td></tr>
+</table>
+<p><b>Steps.</b> (1) <code>az login</code>. (2) <code>./scripts/azure-setup.ps1 -SqlAdminPassword ... -JwtKey ... -SeedPassword ...</code>: the script registers the resource providers, then creates the registry, the SQL server with firewall rules (Azure services and the developer's IP only), the database, Application Insights, the Key Vault with the secrets <code>SqlConnection</code>, <code>JwtKey</code> and <code>SeedPassword</code>, the B1 plan and the two web apps. Each web app receives a system-assigned managed identity with the <i>Key Vault Secrets User</i> role, HTTPS-only is turned on, and the app settings are written as Key Vault references [11]. (3) <code>./scripts/azure-push-images.ps1</code> builds both images with Docker for <code>linux/amd64</code>, pushes them to the registry and restarts the web apps, which pull the new image [12]. On startup, both apps apply their migrations. ACR Tasks (<code>az acr build</code>) are blocked on student subscriptions, which is why images are built locally.</p>
+<p><b>Secrets.</b> No password, connection string or signing key is stored in GitHub or in plain App Service settings. Table 1 shows the live status of the Key Vault references, read from Azure on December 9, 2026 (setting names only).</p>
+<table>
+  <tr><th>Web app</th><th>App setting</th><th>Key Vault secret</th><th>Status</th><th>Identity</th></tr>
+  <tr><td>t3-campusbook-api</td><td><code>ConnectionStrings__CampusBook</code></td><td>SqlConnection</td><td>Resolved</td><td>System-assigned</td></tr>
+  <tr><td>t3-campusbook-api</td><td><code>Jwt__Key</code></td><td>JwtKey</td><td>Resolved</td><td>System-assigned</td></tr>
+  <tr><td>t3-campusbook-mvc</td><td><code>ConnectionStrings__DefaultConnection</code></td><td>SqlConnection</td><td>Resolved</td><td>System-assigned</td></tr>
+  <tr><td>t3-campusbook-mvc</td><td><code>Jwt__Key</code></td><td>JwtKey</td><td>Resolved</td><td>System-assigned</td></tr>
+  <tr><td>t3-campusbook-mvc</td><td><code>Seed__DefaultPassword</code></td><td>SeedPassword</td><td>Resolved</td><td>System-assigned</td></tr>
+</table>
+<p class="small" style="text-align:center"><i>Table 1. Key Vault references on the deployed web apps.</i></p>
+<p><b>Monitoring and cost control.</b> Application Insights is enabled when the <code>APPLICATIONINSIGHTS_CONNECTION_STRING</code> setting is present [13]. A monthly budget of 20 USD with e-mail alerts at 50, 80 and 100 % is set on the subscription, and the web apps will be stopped after grading (the plan and database can then be deleted).</p>
+
+<figure>
+  <img src="img/deployed-home.png" alt="Deployed application home page" style="max-height:8.5cm">
+  <figcaption>Figure 5. The deployed application at https://t3-campusbook-mvc.azurewebsites.net (December 9, 2026).</figcaption>
+</figure>
+<figure>
+  <img src="img/azure-resource-group.png" alt="Resource group in the Azure portal" style="max-height:9cm">
+  <figcaption>Figure 6. Resources of <code>t3-campusbook-rg</code> in the Azure portal. The group itself shows Canada Central because it was created before the region restriction; its resources run in the regions listed above.</figcaption>
+</figure>
+<figure>
+  <img src="img/app-service.png" alt="Azure App Service" style="max-height:9cm" onerror="this.outerHTML='&lt;div class=&quot;placeholder&quot;&gt;SCREENSHOT TO ADD: save it as docs/report/img/app-service.png&lt;br&gt;Azure portal → t3-campusbook-mvc → Overview (shows Running, the URL and the container image)&lt;/div&gt;'">
+  <figcaption>Figure 7. The MVC web app in Azure App Service (container deployment).</figcaption>
+</figure>
+<figure>
+  <img src="img/app-insights.png" alt="Application Insights" style="max-height:9cm" onerror="this.outerHTML='&lt;div class=&quot;placeholder&quot;&gt;SCREENSHOT TO ADD: save it as docs/report/img/app-insights.png&lt;br&gt;Azure portal → t3-campusbook-insights → Investigate → Transaction search (or Performance), showing real requests&lt;/div&gt;'">
+  <figcaption>Figure 8. Application Insights: real requests recorded for the deployed MVC application.</figcaption>
+</figure>
+<figure>
+  <img src="img/github-actions.png" alt="GitHub Actions" style="max-height:8cm">
+  <figcaption>Figure 9. GitHub Actions: the CI workflow (build, 58 tests, Docker build) passing on every merge to <code>main</code>.</figcaption>
+</figure>
+
+<h2>7.3 Known limitations</h2>
+<ol>
+  <li><b>API telemetry is missing in Application Insights.</b> On December 9, 2026, only the MVC application's requests appear in Application Insights; the API has the connection string but no telemetry is recorded yet. This needs further investigation.</li>
+  <li><b>Time zones.</b> Booking times are stored as entered, without a time zone. This is acceptable for a single campus but would need UTC storage for multiple locations.</li>
+  <li><b>No notifications.</b> Members are not e-mailed when a booking is approved or rejected; they must check "My bookings".</li>
+  <li><b>Category names are not unique</b>, and the booking status is stored as free text instead of a constrained value.</li>
+  <li><b>Manual deployment.</b> The GitHub "Deploy" workflow exists but is not used: it would require storing the registry password in GitHub and enabling basic authentication on the web apps. Deployments are run with the script instead.</li>
+  <li><b>No automated UI tests.</b> The Razor pages are tested manually; only the API and the business rules are covered by automated tests.</li>
+</ol>
+
+<!-- ============================== 8. TEAM ============================== -->
+<h1>8. Team contribution</h1>
+<p><b>Yacoub Bakayoko — DevOps &amp; Documentation</b></p>
+<ul>
+  <li>Created the repository and solution skeleton (four projects, Identity + JWT between MVC and API, first version of the conflict rule and seed data), the GitHub workflow (issues as user stories, branch naming, pull request template) and the CI pipeline in GitHub Actions.</li>
+  <li>Containerized both applications (Dockerfiles, Docker Compose fallback) and built the Azure deployment: setup and push scripts, Key Vault with managed identities, Application Insights, budget alert; fixed the data-protection and Docker start-up issues (PR #23, #29).</li>
+  <li>Wrote the Swagger/XML API documentation (PR #24), reviewed pull requests, and wrote this report and the demo script.</li>
+</ul>
+<p><b>Youcef Si-Ramdane — Backend</b></p>
+<ul>
+  <li>Built <code>CategoryService</code> with the edit and retire endpoints and moved category rules out of the controller (PR #19).</li>
+  <li>Closed the double-booking race condition with a serializable transaction, deadlock retry and a concurrency test (PR #20).</li>
+  <li>Wrote the <code>ResourceService</code> unit tests and the end-to-end API integration tests for 401, 403, 409 and 201 (PR #21, #22).</li>
+</ul>
+<p><b>Mustafa Amin — Frontend</b></p>
+<ul>
+  <li>Built the member and admin pages: search and booking, My bookings, resource management, all-bookings list and calendar (PR #12).</li>
+  <li>Implemented the booking approval workflow (Pending → Approved/Rejected) across Core, API, MVC and tests (PR #25).</li>
+  <li>Redesigned the interface and added the categories pages, archive button, booking from the details page, member e-mails on admin pages and the upcoming/past split (PR #27).</li>
+</ul>
+
+<h2>AI disclosure</h2>
+<p><b>Claude (Anthropic)</b> was used by Yacoub, extensively, for the initial repository skeleton, the Azure and Docker scripts, troubleshooting Azure deployment errors, pull-request reviews, and drafting this report and the demo script; all generated work was reviewed, tested and edited by the team. <b>CodeRabbit</b> posted automated review comments on pull requests. <b>DAFi</b> was used to transcribe and summarize the in-class project briefing. <span class="todo">[Youcef and Mustafa: add the AI tools you used and for what, or write "none".]</span></p>
+
+<!-- ============================== 9. REFERENCES ============================== -->
+<h1 class="newpage">9. References</h1>
+<div class="refs">
+<p>[1] Microsoft, "Overview of ASP.NET Core MVC," <i>Microsoft Learn</i>. [Online]. Available: https://learn.microsoft.com/aspnet/core/mvc/overview. Accessed: Dec. 9, 2026.</p>
+<p>[2] Microsoft, "Dependency injection in ASP.NET Core," <i>Microsoft Learn</i>. [Online]. Available: https://learn.microsoft.com/aspnet/core/fundamentals/dependency-injection. Accessed: Dec. 9, 2026.</p>
+<p>[3] Microsoft, "Introduction to Identity on ASP.NET Core," <i>Microsoft Learn</i>. [Online]. Available: https://learn.microsoft.com/aspnet/core/security/authentication/identity. Accessed: Dec. 9, 2026.</p>
+<p>[4] M. Jones, J. Bradley, and N. Sakimura, "JSON Web Token (JWT)," IETF, RFC 7519, May 2015. [Online]. Available: https://www.rfc-editor.org/rfc/rfc7519</p>
+<p>[5] Microsoft, "Migrations overview," <i>Microsoft Learn — Entity Framework Core</i>. [Online]. Available: https://learn.microsoft.com/ef/core/managing-schemas/migrations/. Accessed: Dec. 9, 2026.</p>
+<p>[6] Microsoft, "Data seeding," <i>Microsoft Learn — Entity Framework Core</i>. [Online]. Available: https://learn.microsoft.com/ef/core/modeling/data-seeding. Accessed: Dec. 9, 2026.</p>
+<p>[7] M. Nottingham, E. Wilde, and S. Dalal, "Problem Details for HTTP APIs," IETF, RFC 9457, Jul. 2023. [Online]. Available: https://www.rfc-editor.org/rfc/rfc9457</p>
+<p>[8] Microsoft, "Connection resiliency," <i>Microsoft Learn — Entity Framework Core</i>. [Online]. Available: https://learn.microsoft.com/ef/core/miscellaneous/connection-resiliency. Accessed: Dec. 9, 2026.</p>
+<p>[9] Microsoft, "SET TRANSACTION ISOLATION LEVEL (Transact-SQL)," <i>Microsoft Learn</i>. [Online]. Available: https://learn.microsoft.com/sql/t-sql/statements/set-transaction-isolation-level-transact-sql. Accessed: Dec. 9, 2026.</p>
+<p>[10] Microsoft, "Integration tests in ASP.NET Core," <i>Microsoft Learn</i>. [Online]. Available: https://learn.microsoft.com/aspnet/core/test/integration-tests. Accessed: Dec. 9, 2026.</p>
+<p>[11] Microsoft, "Use Key Vault references as app settings in Azure App Service and Azure Functions," <i>Microsoft Learn</i>. [Online]. Available: https://learn.microsoft.com/azure/app-service/app-service-key-vault-references. Accessed: Dec. 9, 2026.</p>
+<p>[12] Microsoft, "Configure a custom container for Azure App Service," <i>Microsoft Learn</i>. [Online]. Available: https://learn.microsoft.com/azure/app-service/configure-custom-container. Accessed: Dec. 9, 2026.</p>
+<p>[13] Microsoft, "Application Insights overview," <i>Microsoft Learn — Azure Monitor</i>. [Online]. Available: https://learn.microsoft.com/azure/azure-monitor/app/app-insights-overview. Accessed: Dec. 9, 2026.</p>
+<p>[14] Microsoft, "Configure ASP.NET Core Data Protection," <i>Microsoft Learn</i>. [Online]. Available: https://learn.microsoft.com/aspnet/core/security/data-protection/configuration/overview. Accessed: Dec. 9, 2026.</p>
+<p>[15] Docker Inc., "Docker Compose overview," <i>Docker Docs</i>. [Online]. Available: https://docs.docker.com/compose/. Accessed: Dec. 9, 2026.</p>
+<p>[16] xUnit.net, "Getting started with xUnit.net," <i>xUnit.net documentation</i>. [Online]. Available: https://xunit.net/docs/getting-started/v2/getting-started. Accessed: Dec. 9, 2026.</p>
+<p>[17] Microsoft, "Get started with Swashbuckle and ASP.NET Core," <i>Microsoft Learn</i>. [Online]. Available: https://learn.microsoft.com/aspnet/core/tutorials/getting-started-with-swashbuckle. Accessed: Dec. 9, 2026.</p>
+</div>
+
+<!-- ============================== APPENDIX ============================== -->
+<h1 class="newpage">Appendix A. Demo script (about 12 minutes)</h1>
+<ol>
+  <li><b>Introduction (Yacoub, 1 min).</b> Purpose of CampusBook, the no-overlap rule, the architecture in Figure 1.</li>
+  <li><b>Member flow (Mustafa, 3 min).</b> member1 searches Study Rooms in building A for a future slot, requests A-101 (status Pending) and sees it under My bookings → Upcoming. member2 searches the same slot: A-101 is not offered. A back-to-back slot is offered. Both members open the same free slot; member2 books first, then member1's request is refused with "A-101 is already booked during that time." (HTTP 409).</li>
+  <li><b>Admin flow (Mustafa and Youcef, 3 min).</b> The admin approves one request and rejects another, shows the calendar, edits and retires a resource and a category, and archives an old booking. A member cancels a booking; the slot becomes free again.</li>
+  <li><b>API and security (Youcef, 2 min).</b> Swagger, a call without a token (401), the role and ownership rules (403), the conflict rule and the concurrency test; <code>dotnet test</code> with 58 passing tests.</li>
+  <li><b>Azure and DevOps (Yacoub, 2.5 min).</b> Resource group, Key Vault references resolved through managed identities, container images in the registry, Application Insights, the CI pipeline, and the problems solved (region restrictions, ACR Tasks blocked, data-protection keys).</li>
+  <li><b>Fallback.</b> If Azure is unavailable, the same scenario runs locally with <code>docker compose up --build</code> (Section 7.1).</li>
+</ol>
+
+<h1 style="margin-top:1.5em">Appendix B. Full list of automated tests (58 cases)</h1>
+<table class="small">
+  <tr><th style="width:28%">Class</th><th>Test methods (theory cases in parentheses)</th></tr>
+  <tr><td>ReservationServiceTests (27)</td><td>Overlaps_FollowsTheConflictRule (8 cases) · Create_FreeSlot_Succeeds · Create_OverlappingSlot_ThrowsConflict · Create_BackToBack_IsAllowed · Create_SameTimeDifferentResource_IsAllowed · Create_OverCancelledBooking_IsAllowed · Create_EndBeforeStart_Throws · Create_InThePast_Throws · Create_TooLong_Throws · Create_RetiredResource_Throws · Create_UnknownResource_ThrowsNotFound · Create_NewBooking_IsPending · Decide_ApprovePendingBooking_SetsApproved · Decide_RejectPendingBooking_ReleasesSlot · Decide_AlreadyDecided_Throws · Cancel_OwnBooking_SetsCancelledAt · Cancel_SomeoneElsesBooking_AsMember_ThrowsForbidden · Cancel_SomeoneElsesBooking_AsAdmin_Succeeds · Archive_KeepsRowButHidesItFromLists · Create_ConcurrentOverlappingRequests_OnlyOneSucceeds</td></tr>
+  <tr><td>ResourceServiceTests (13)</td><td>Search_IgnoresRetiredResources · Search_FiltersByCategoryBuildingAndMinCapacity · Search_WithTimeSlot_ReturnsOnlyResourcesFreeForWholeSlot · Search_EndNotAfterStart_ThrowsBusinessRule · Create_ValidRequest_Succeeds · Create_WithRetiredCategory_ThrowsBusinessRule · Create_WithUnknownCategory_ThrowsNotFound · Update_ValidRequest_UpdatesFields · Update_WithRetiredCategory_ThrowsBusinessRule · Update_UnknownId_ThrowsNotFound · Retire_SetsEndDateOnceAndKeepsBookings · Retire_UnknownId_ThrowsNotFound · Get_UnknownId_ThrowsNotFound</td></tr>
+  <tr><td>CategoryServiceTests (10)</td><td>Create_ValidRequest_Succeeds · Create_EmptyName_ThrowsBusinessRule (2 cases) · Update_ValidRequest_ChangesNameAndKind · Update_EmptyName_ThrowsBusinessRule (2 cases) · Update_UnknownId_ThrowsNotFound · Retire_SetsEndDateOnceAndNeverDeletes · Retire_UnknownId_ThrowsNotFound · RetiredCategory_BlocksResourceCreateAndUpdate</td></tr>
+  <tr><td>ApiIntegrationTests (8)</td><td>GetResources_WithoutToken_Returns401 · CreateResource_WithMemberToken_Returns403 · CreateResource_WithAdminToken_Returns201 · CreateReservation_OverlappingReturns409_AndBackToBackReturns201 · CancelReservation_SomeoneElsesAsMember_Returns403 · CancelReservation_SomeoneElsesAsAdmin_Returns204 · GetAllReservations_WithMemberToken_Returns403 · BookingApproval_RequiresAdmin_AndUpdatesStatus</td></tr>
+</table>
+
+</body>
+</html>
