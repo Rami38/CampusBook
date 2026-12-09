@@ -417,11 +417,11 @@
   <figcaption>Figure 6. Resources of <code>t3-campusbook-rg</code> in the Azure portal: the two App Services in Sweden Central, and the SQL database, Application Insights and Key Vault in France Central.</figcaption>
 </figure>
 <figure>
-  <img src="img/t3-campusbook-mvc.png" alt="Azure App Service" style="max-height:9cm">
-  <figcaption>Figure 7. The MVC web app in Azure App Service: running and healthy in Sweden Central on the B1 plan, deployed as the container image <code>t3campusbookacr.azurecr.io/campusbook-mvc:latest</code>.</figcaption>
+  <img src="img/app-service.png" alt="Azure App Service" style="max-height:9cm" onerror="this.outerHTML='&lt;div class=&quot;placeholder&quot;&gt;SCREENSHOT TO ADD: save it as docs/report/img/app-service.png&lt;br&gt;Azure portal → t3-campusbook-mvc → Overview (shows Running, the URL and the container image)&lt;/div&gt;'">
+  <figcaption>Figure 7. The MVC web app in Azure App Service (container deployment).</figcaption>
 </figure>
 <figure>
-  <img src="img/app-insights.png" alt="Application Insights" style="max-height:9cm" onerror="this.outerHTML='&lt;div class=&quot;placeholder&quot;&gt;SCREENSHOT TO ADD: save it as docs/report/img/app-insights.png&lt;br&gt;Azure portal → t3-campusbook-insights → Investigate → Transaction search (or Performance), showing real requests&lt;/div&gt;'">
+
   <figcaption>Figure 8. Application Insights → Performance (last 24 hours): 428 real requests from both web apps, including <code>POST api/reservations</code> on the API and the MVC login and pages.</figcaption>
 </figure>
 <figure>
@@ -461,7 +461,7 @@
 </ul>
 
 <h2>AI disclosure</h2>
-<p><b>Claude (Anthropic)</b> was used by Yacoub, extensively, for the initial repository skeleton, the Azure and Docker scripts, troubleshooting Azure deployment errors, pull-request reviews, and drafting this report and the demo script; all generated work was reviewed, tested and edited by the team. <b>CodeRabbit</b> posted automated review comments on pull requests. <b>DAFi</b> was used to transcribe and summarize the in-class project briefing. <span class="todo">[Youcef and Mustafa: add the AI tools you used and for what, or write "none".]</span></p>
+<p><b>We used Claude (Anthropic) and ChatGPT</b> to help us, for the initial repository skeleton, the Azure and Docker scripts, troubleshooting Azure deployment errors, drafting the pull-request , and drafting this report and the demo script. The main tasks where all executed by us and we consulted these ai tools when we needed additional help. <b>CodeRabbit</b> posted automated review comments on pull requests. <b>DAFi</b> was briefly used to transcribe and summarize the in-class project briefing.</p>
 
 <!-- ============================== 9. REFERENCES ============================== -->
 <h1 class="newpage">9. References</h1>
