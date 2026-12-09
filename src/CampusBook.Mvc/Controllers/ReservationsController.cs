@@ -23,7 +23,7 @@ public class ReservationsController(CampusBookApiClient api) : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(CreateReservationRequest req)
+    public async Task<IActionResult> Create(CreateReservationRequest req, bool fromDetails = false)
     {
         try
         {
@@ -35,6 +35,7 @@ public class ReservationsController(CampusBookApiClient api) : Controller
         {
             // 409 = already booked, 400 = bad times, etc. The API message is shown as-is.
             TempData["Error"] = ex.Message;
+            if (fromDetails) return RedirectToAction("Details", "Resources", new { id = req.ResourceId });
             return RedirectToAction("Index", "Resources", new { from = req.Start, to = req.End });
         }
     }

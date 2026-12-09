@@ -3,6 +3,8 @@ using CampusBook.Mvc.Models;
 using CampusBook.Mvc.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace CampusBook.Mvc.Controllers;
 
@@ -11,7 +13,12 @@ namespace CampusBook.Mvc.Controllers;
 public class AdminController : Controller
 {
     private readonly CampusBookApiClient api;
-    public AdminController(CampusBookApiClient api) { this.api = api; }
+    private readonly UserManager<IdentityUser> users;
+    public AdminController(CampusBookApiClient api, UserManager<IdentityUser> users)
+    {
+        this.api = api;
+        this.users = users;
+    }
 
     public async Task<IActionResult> Index()
     {
@@ -74,7 +81,14 @@ public class AdminController : Controller
 
     public async Task<IActionResult> Bookings()
     {
-        try { return View(await api.GetAllReservationsAsync()); }
+        try
+        {
+            var bookings = await api.GetAllReservationsAsync();
+            var ids = bookings.Select(b => b.UserId).Distinct().ToList();
+            ViewBag.Emails = await users.Users.Where(u => ids.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u.Email ?? u.UserName ?? "Unknown member");
+            return View(bookings);
+        }
         catch (ApiException ex) { TempData["Error"] = ex.Message; return View(new List<ReservationDto>()); }
     }
 
@@ -107,6 +121,59 @@ public class AdminController : Controller
         }
         catch (ApiException ex) { TempData["Error"] = ex.Message; }
         return RedirectToAction(nameof(Bookings));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Archive(int id)
+    {
+        try { await api.ArchiveReservationAsync(id); TempData["Success"] = "Booking archived."; }
+        catch (ApiException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Bookings));
+    }
+
+    public async Task<IActionResult> Categories()
+    {
+        try { return View(await api.GetCategoriesAsync(true)); }
+        catch (ApiException ex) { TempData["Error"] = ex.Message; return View(new List<CategoryDto>()); }
+    }
+
+    public async Task<IActionResult> CategoryEdit(int id = 0)
+    {
+        var model = new CampusBook.Mvc.Models.AdminCategoryViewModel();
+        if (id != 0)
+        {
+            try
+            {
+                var category = (await api.GetCategoriesAsync()).FirstOrDefault(c => c.Id == id);
+                if (category == null) { TempData["Error"] = "Category not found."; return RedirectToAction(nameof(Categories)); }
+                model.Id = category.Id; model.Name = category.Name; model.Kind = category.Kind;
+            }
+            catch (ApiException ex) { TempData["Error"] = ex.Message; return RedirectToAction(nameof(Categories)); }
+        }
+        return View(model);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> CategoryEdit(AdminCategoryViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+        try
+        {
+            var request = new UpsertCategoryRequest { Name = model.Name, Kind = model.Kind };
+            if (model.Id == 0) await api.CreateCategoryAsync(request);
+            else await api.UpdateCategoryAsync(model.Id, request);
+            TempData["Success"] = "Category saved.";
+            return RedirectToAction(nameof(Categories));
+        }
+        catch (ApiException ex) { ModelState.AddModelError("", ex.Message); return View(model); }
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> RetireCategory(int id)
+    {
+        try { await api.RetireCategoryAsync(id); TempData["Success"] = "Category retired."; }
+        catch (ApiException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Categories));
     }
 
     // Fill the dropdowns when the form is first shown or needs to be shown again.

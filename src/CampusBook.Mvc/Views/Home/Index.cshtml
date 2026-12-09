@@ -1,14 +1,26 @@
 @{ ViewData["Title"] = "Home"; }
-<div class="py-5">
-    <h1>Welcome to CampusBook</h1>
-    <p class="lead">Find a room or borrow equipment for your next class, project, or meeting.</p>
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <a asp-controller="Resources" asp-action="Index" class="btn btn-primary">Find a resource</a>
-        <a asp-controller="Reservations" asp-action="Index" class="btn btn-outline-secondary">My bookings</a>
-    }
-    else
-    {
-        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary">Log in to book</a>
-    }
+<section class="hero">
+    <div class="eyebrow">Campus resources, all in one place</div>
+    <h1>Make space for your next great idea.</h1>
+    <p>Find a study room, book a lab, or borrow the equipment you need for your next project.</p>
+    <div class="d-flex gap-2 mt-4">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Resources" asp-action="Index" class="btn btn-primary">Find a resource</a>
+            <a asp-controller="Reservations" asp-action="Index" class="btn btn-outline-secondary">My bookings</a>
+        }
+        else
+        {
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary">Log in to book</a>
+        }
+    </div>
+</section>
+<section class="home-intro">
+    <h2>Everything you need for campus</h2>
+    <p>A simple way to find and request the resources you need.</p>
+</section>
+<div class="home-cards">
+    <div class="home-card"><span class="number">01 / FIND</span><h3>Find a resource</h3><p>Browse rooms and equipment, then choose the time that works for you.</p></div>
+    <div class="home-card"><span class="number">02 / REQUEST</span><h3>Request a booking</h3><p>Send your booking request for an administrator to review.</p></div>
+    <div class="home-card"><span class="number">03 / TRACK</span><h3>Keep track</h3><p>See your bookings and their status in one place.</p></div>
 </div>
