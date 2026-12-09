@@ -20,6 +20,12 @@ param(
 )
 $ErrorActionPreference = "Stop"
 
+# ASP.NET Identity's default rules; otherwise the demo users are silently not created.
+if ($SeedPassword.Length -lt 6 -or $SeedPassword -notmatch '[A-Z]' -or $SeedPassword -notmatch '[a-z]' -or
+    $SeedPassword -notmatch '[0-9]' -or $SeedPassword -notmatch '[^a-zA-Z0-9]') {
+    throw "SeedPassword needs 6+ chars with an uppercase letter, a lowercase letter, a digit and a symbol (e.g. Campus#2026)."
+}
+
 $rg       = "t3-campusbook-rg"
 $plan     = "t3-campusbook-plan"
 $mvc      = "t3-campusbook-mvc"

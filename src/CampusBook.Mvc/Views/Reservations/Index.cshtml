@@ -29,9 +29,9 @@ else
                     <td>@r.ResourceName</td>
                     <td>@r.Start.ToString("ddd MMM d, HH:mm")</td>
                     <td>@r.End.ToString("HH:mm")</td>
-                    <td>@(r.CancelledAt is null ? "Active" : "Cancelled")</td>
+                    <td>@(r.CancelledAt is null ? r.Status : "Cancelled")</td>
                     <td>
-                        @if (r.CancelledAt is null && r.End > DateTime.Now)
+                        @if (r.CancelledAt is null && r.Status != "Rejected" && r.End > DateTime.Now)
                         {
                             <form asp-action="Cancel" asp-route-id="@r.Id" method="post"
                                   onsubmit="return confirm('Cancel this booking?');">

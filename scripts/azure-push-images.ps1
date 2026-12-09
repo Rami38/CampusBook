@@ -4,7 +4,9 @@
   (Azure for Students blocks "az acr build" with TasksOperationsNotAllowed, so we build locally.)
   Run from the repo root after scripts/azure-setup.ps1:  ./scripts/azure-push-images.ps1
 #>
-$ErrorActionPreference = "Stop"
+# "Continue": docker/az write progress to stderr, which Windows PowerShell would treat as fatal
+# when output is redirected. Real failures are caught with $LASTEXITCODE below.
+$ErrorActionPreference = "Continue"
 $rg  = "t3-campusbook-rg"
 $acr = "t3campusbookacr"
 $registry = "$acr.azurecr.io"

@@ -38,9 +38,10 @@ public class ReservationsController(ReservationService service) : ControllerBase
     /// Refused with 409 when the resource already has an active booking where
     /// <c>newStart &lt; existingEnd &amp;&amp; newEnd &gt; existingStart</c>.
     /// Back-to-back bookings (one ends at 10:00, the next starts at 10:00) are allowed,
-    /// and cancelled or archived bookings don't block the slot.
+    /// and cancelled, rejected or archived bookings don't block the slot.
+    /// The new booking is <c>Pending</c> until an admin approves or rejects it; a pending booking already holds the slot.
     /// </remarks>
-    /// <response code="201">Booked.</response>
+    /// <response code="201">Booking request created with status Pending.</response>
     /// <response code="400">End is not after start, the slot is in the past, longer than 8 hours, or the resource is retired.</response>
     /// <response code="404">No resource with this id.</response>
     /// <response code="409">The resource is already booked during that time.</response>
@@ -53,6 +54,40 @@ public class ReservationsController(ReservationService service) : ControllerBase
     {
         var r = await service.CreateAsync(User.UserId(), req.ResourceId, req.Start, req.End, req.Purpose);
         return Created($"/api/reservations/{r.Id}", r.ToDto());
+    }
+
+    /// <summary>Approve a pending booking. Admin only.</summary>
+    /// <response code="204">Approved.</response>
+    /// <response code="400">The booking is not pending (already decided, cancelled or archived).</response>
+    /// <response code="403">The caller is not an admin.</response>
+    /// <response code="404">No booking with this id.</response>
+    [HttpPost("{id:int}/approve")]
+    [Authorize(Roles = Roles.Admin)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Approve(int id)
+    {
+        await service.DecideAsync(id, true);
+        return NoContent();
+    }
+
+    /// <summary>Reject a pending booking; its slot becomes free again. Admin only.</summary>
+    /// <response code="204">Rejected.</response>
+    /// <response code="400">The booking is not pending (already decided, cancelled or archived).</response>
+    /// <response code="403">The caller is not an admin.</response>
+    /// <response code="404">No booking with this id.</response>
+    [HttpPost("{id:int}/reject")]
+    [Authorize(Roles = Roles.Admin)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Reject(int id)
+    {
+        await service.DecideAsync(id, false);
+        return NoContent();
     }
 
     /// <summary>Cancel a booking. Members can cancel only their own; admins can cancel any.</summary>

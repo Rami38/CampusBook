@@ -137,6 +137,43 @@ public class ReservationServiceTests
         await Assert.ThrowsAsync<NotFoundException>(() => service.CreateAsync(Alice, 999, At(9), At(10), null));
     }
 
+    [Fact]
+    public async Task Create_NewBooking_IsPending()
+    {
+        var (service, _) = Create();
+        var booking = await service.CreateAsync(Alice, 1, At(9), At(10), null);
+        Assert.Equal("Pending", booking.Status);
+    }
+
+    [Fact]
+    public async Task Decide_ApprovePendingBooking_SetsApproved()
+    {
+        var (service, _) = Create();
+        var booking = await service.CreateAsync(Alice, 1, At(9), At(10), null);
+        await service.DecideAsync(booking.Id, true);
+        Assert.Equal("Approved", booking.Status);
+    }
+
+    [Fact]
+    public async Task Decide_RejectPendingBooking_ReleasesSlot()
+    {
+        var (service, _) = Create();
+        var booking = await service.CreateAsync(Alice, 1, At(9), At(10), null);
+        await service.DecideAsync(booking.Id, false);
+        Assert.Equal("Rejected", booking.Status);
+        var next = await service.CreateAsync(Bob, 1, At(9), At(10), null);
+        Assert.Equal("Pending", next.Status);
+    }
+
+    [Fact]
+    public async Task Decide_AlreadyDecided_Throws()
+    {
+        var (service, _) = Create();
+        var booking = await service.CreateAsync(Alice, 1, At(9), At(10), null);
+        await service.DecideAsync(booking.Id, true);
+        await Assert.ThrowsAsync<BusinessRuleException>(() => service.DecideAsync(booking.Id, false));
+    }
+
     // ---------- CancelAsync ----------
 
     [Fact]
@@ -176,5 +213,53 @@ public class ReservationServiceTests
         Assert.Empty(await service.GetAllAsync(includeArchived: false));
         Assert.Single(await service.GetAllAsync(includeArchived: true));
         Assert.Empty(await service.GetMineAsync(Alice));
+    }
+
+    [Fact]
+    public async Task Create_ConcurrentOverlappingRequests_OnlyOneSucceeds()
+    {
+        var dbName = Guid.NewGuid().ToString();
+        var options = new DbContextOptionsBuilder<CampusBookDbContext>()
+            .UseInMemoryDatabase(dbName).Options;
+
+        await using (var seedDb = new CampusBookDbContext(options))
+        {
+            seedDb.Buildings.Add(new Building { Id = 1, Code = "A", Name = "Building A" });
+            seedDb.Categories.Add(new Category { Id = 1, Name = "Study Room", Kind = ResourceKind.Room });
+            seedDb.Resources.Add(new Resource { Id = 1, Name = "A-101", Capacity = 4, CategoryId = 1, BuildingId = 1 });
+            await seedDb.SaveChangesAsync();
+        }
+
+        // start two overlapping bookings at the exact same time
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        async Task<Exception?> TryBookAsync(string user, DateTime start, DateTime end)
+        {
+            await using var ctx = new CampusBookDbContext(options);
+            var svc = new ReservationService(new ReservationRepository(ctx), new ResourceRepository(ctx), new FixedClock(Now));
+            await gate.Task;
+            try
+            {
+                await svc.CreateAsync(user, 1, start, end, "concurrent test");
+                return null;
+            }
+            catch (Exception ex)
+            {
+                return ex;
+            }
+        }
+
+        var t1 = Task.Run(() => TryBookAsync(Alice, At(9), At(11)));
+        var t2 = Task.Run(() => TryBookAsync(Bob, At(10), At(12)));
+        gate.SetResult();
+
+        var results = await Task.WhenAll(t1, t2);
+
+        // one succeeds, the other gets a conflict, and only one row exists
+        Assert.Single(results, r => r is null);
+        Assert.Single(results, r => r is BookingConflictException);
+
+        await using var checkDb = new CampusBookDbContext(options);
+        Assert.Equal(1, await checkDb.Reservations.CountAsync());
     }
 }

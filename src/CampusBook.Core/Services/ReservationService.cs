@@ -32,24 +32,37 @@ public class ReservationService(
         if (!resource.IsActive)
             throw new BusinessRuleException("This resource is retired and can't be booked.");
 
-        var existing = await reservations.GetActiveOverlappingAsync(resourceId, start, end);
-        if (existing.Any(r => r.IsActive && Overlaps(start, end, r.Start, r.End)))
-            throw new BookingConflictException($"{resource.Name} is already booked during that time.");
-
-        var reservation = new Reservation
+        // run overlap check and insert inside a serializable transaction
+        return await reservations.ExecuteSerializableAsync(async () =>
         {
-            ResourceId = resourceId,
-            UserId = userId,
-            Start = start,
-            End = end,
-            Purpose = purpose,
-            CreatedAt = clock.Now
-        };
-        await reservations.AddAsync(reservation);
+            var existing = await reservations.GetActiveOverlappingAsync(resourceId, start, end);
+            if (existing.Any(r => r.IsActive && Overlaps(start, end, r.Start, r.End)))
+                throw new BookingConflictException($"{resource.Name} is already booked during that time.");
+
+            var reservation = new Reservation
+            {
+                ResourceId = resourceId,
+                UserId = userId,
+                Start = start,
+                End = end,
+                Purpose = purpose,
+                CreatedAt = clock.Now,
+                Status = "Pending"
+            };
+            await reservations.AddAsync(reservation);
+            await reservations.SaveChangesAsync();
+            return reservation;
+        });
+    }
+
+    public async Task DecideAsync(int reservationId, bool approve)
+    {
+        var r = await reservations.GetByIdAsync(reservationId)
+            ?? throw new NotFoundException("Booking not found.");
+        if (r.Status != "Pending" || r.CancelledAt != null || r.ArchivedAt != null)
+            throw new BusinessRuleException("Only pending bookings can be approved or rejected.");
+        r.Status = approve ? "Approved" : "Rejected";
         await reservations.SaveChangesAsync();
-        // TODO: two requests at the exact same moment can both pass the check above.
-        // Wrap check + insert in a Serializable transaction in the Data layer to close the race.
-        return reservation;
     }
 
     // Members can cancel only their own bookings; admins can cancel any.

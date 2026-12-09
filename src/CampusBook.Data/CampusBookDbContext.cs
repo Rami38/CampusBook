@@ -85,7 +85,9 @@ public class CampusBookDbContext(DbContextOptions<CampusBookDbContext> options) 
             new Resource { Id = 15, Name = "Camera #1", Description = "Canon EOS", CategoryId = 6, BuildingId = 1 },
             new Resource { Id = 16, Name = "Camera #2", Description = "Sony Alpha", CategoryId = 6, BuildingId = 2 },
             new Resource { Id = 17, Name = "Tripod #1", Description = "Manfrotto", CategoryId = 7, BuildingId = 1 },
-            new Resource { Id = 18, Name = "Tripod #2", Description = "Manfrotto", CategoryId = 7, BuildingId = 2 });
+            new Resource { Id = 18, Name = "Tripod #2", Description = "Manfrotto", CategoryId = 7, BuildingId = 2 },
+            new Resource { Id = 100001, Name = "Laptop #5", Description = "Dell Latitude", CategoryId = 4, BuildingId = 1 },
+            new Resource { Id = 100002, Name = "Projector #3", Description = "Epson HD", CategoryId = 5, BuildingId = 2 });
 
         var created = new DateTime(2026, 11, 20, 12, 0, 0);
         b.Entity<Reservation>().HasData(

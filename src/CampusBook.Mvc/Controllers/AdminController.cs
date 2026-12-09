@@ -96,6 +96,19 @@ public class AdminController : Controller
         return RedirectToAction(nameof(Bookings));
     }
 
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Decide(int id, bool approve)
+    {
+        try
+        {
+            if (approve) await api.ApproveReservationAsync(id);
+            else await api.RejectReservationAsync(id);
+            TempData["Success"] = approve ? "Booking approved." : "Booking rejected.";
+        }
+        catch (ApiException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Bookings));
+    }
+
     // Fill the dropdowns when the form is first shown or needs to be shown again.
     private async Task LoadLists(AdminResourceViewModel model)
     {
