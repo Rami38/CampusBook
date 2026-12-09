@@ -218,7 +218,7 @@ The CI runs shown in section 3 run all of these tests on every pull request and 
 - No email notification when a booking is approved or rejected.
 - Times are stored as entered (no time-zone handling); fine for a single campus.
 - The GitHub "Deploy" workflow is ready but we deploy with the script, because ACR Tasks are blocked and publish profiles need extra setup on our subscription.
-- *(Team: list any frontend issue still open at the freeze here, e.g. #13 book from the details page, #16 past vs upcoming.)*
+
 
 ---
 
@@ -228,4 +228,4 @@ The CI runs shown in section 3 run all of these tests on every pull request and 
 - **Claude (Anthropic):** help with the proposal draft, the repository skeleton, the Azure setup scripts and troubleshooting, code review of pull requests, and the first draft of this report and the demo script. Everything was reviewed, tested and edited by the team.
 - **CodeRabbit:** automatic review comments on pull requests.
 
-*(Team: adjust this section so it matches exactly what each of us used.)*
+
