@@ -5,14 +5,15 @@
 @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
 @if (Model.Count == 0) { <p>No bookings found.</p> }
 else {
-<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Resource</th><th>Member ID</th><th>Start</th><th>End</th><th>Status</th><th></th></tr></thead><tbody>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Resource</th><th>Member</th><th>Start</th><th>End</th><th>Status</th><th></th></tr></thead><tbody>
 @foreach (var booking in Model.OrderBy(b => b.Start)) {
-<tr><td>@booking.ResourceName</td><td>@booking.UserId</td><td>@booking.Start.ToString("g")</td><td>@booking.End.ToString("g")</td><td>@(booking.CancelledAt == null ? booking.Status : "Cancelled")</td><td>
+<tr><td>@booking.ResourceName</td><td>@(ViewBag.Emails != null && ViewBag.Emails.ContainsKey(booking.UserId) ? ViewBag.Emails[booking.UserId] : "Unknown member")</td><td>@booking.Start.ToString("g")</td><td>@booking.End.ToString("g")</td><td>@(booking.CancelledAt == null ? booking.Status : "Cancelled")</td><td>
 @if (booking.Status == "Pending" && booking.CancelledAt == null) {
 <form asp-action="Decide" asp-route-id="@booking.Id" method="post" class="d-inline"><input type="hidden" name="approve" value="true" /><button class="btn btn-sm btn-success">Approve</button></form>
 <form asp-action="Decide" asp-route-id="@booking.Id" method="post" class="d-inline"><input type="hidden" name="approve" value="false" /><button class="btn btn-sm btn-warning">Reject</button></form>
 }
 @if (booking.CancelledAt == null && booking.Status != "Rejected") { <form asp-action="Cancel" asp-route-id="@booking.Id" method="post" onsubmit="return confirm('Cancel this booking?');"><button class="btn btn-sm btn-outline-danger">Cancel</button></form> }
+<form asp-action="Archive" asp-route-id="@booking.Id" method="post" class="d-inline" onsubmit="return confirm('Archive this booking? It will be hidden and its time slot will be available again.');"><button class="btn btn-sm btn-outline-secondary">Archive</button></form>
 </td></tr>
 }
 </tbody></table></div>

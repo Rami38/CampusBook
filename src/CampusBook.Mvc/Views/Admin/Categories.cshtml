@@ -1,0 +1,16 @@
+@model List<CampusBook.Core.Dtos.CategoryDto>
+@{ ViewData["Title"] = "Manage categories"; }
+<h1>Manage categories</h1>
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+<p><a asp-action="CategoryEdit" class="btn btn-primary">Add category</a></p>
+<table class="table table-striped"><thead><tr><th>Name</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>
+@foreach (var category in Model) {
+<tr><td>@category.Name</td><td>@category.Kind</td><td>@(category.IsRetired ? "Retired" : "Active")</td><td>
+@if (!category.IsRetired) {
+<a asp-action="CategoryEdit" asp-route-id="@category.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+<form asp-action="RetireCategory" asp-route-id="@category.Id" method="post" class="d-inline" onsubmit="return confirm('Retire this category?');"><button class="btn btn-sm btn-outline-danger">Retire</button></form>
+}
+</td></tr>
+}
+</tbody></table>

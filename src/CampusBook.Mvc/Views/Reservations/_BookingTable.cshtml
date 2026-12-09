@@ -1,0 +1,10 @@
+@model List<CampusBook.Core.Dtos.ReservationDto>
+<table class="table"><thead><tr><th>Resource</th><th>Start</th><th>End</th><th>Status</th><th></th></tr></thead><tbody>
+@foreach (var r in Model) {
+<tr><td>@r.ResourceName</td><td>@r.Start.ToString("g")</td><td>@r.End.ToString("g")</td><td>@(r.CancelledAt == null ? r.Status : "Cancelled")</td><td>
+@if (r.CancelledAt == null && r.Status != "Rejected" && r.End > DateTime.Now) {
+<form asp-action="Cancel" asp-route-id="@r.Id" method="post" onsubmit="return confirm('Cancel this booking?');"><button class="btn btn-sm btn-outline-danger">Cancel</button></form>
+}
+</td></tr>
+}
+</tbody></table>
