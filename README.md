@@ -84,6 +84,8 @@ docker compose up --build
 
 MVC: http://localhost:5000 · API/Swagger: http://localhost:5001/swagger · SQL: `localhost,14333` (sa).
 
+The first start takes 1–2 minutes (SQL Server boots, then migrations + seed data). On a fresh database the API and MVC race to create it; the loser exits and Docker restarts it automatically, so a "Database already exists" line in the logs is expected. Log in with the seeded users and your `SEED_PASSWORD`. Stop with `docker compose down` (add `-v` to wipe the local database).
+
 ### Tests
 
 ```powershell

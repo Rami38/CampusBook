@@ -23,6 +23,7 @@ services:
     build:
       context: .
       dockerfile: src/CampusBook.Api/Dockerfile
+    restart: on-failure
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__CampusBook: "Server=sqlserver;Database=CampusBook;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
@@ -37,6 +38,8 @@ services:
     build:
       context: .
       dockerfile: src/CampusBook.Mvc/Dockerfile
+    # API and MVC both create the empty DB on a fresh machine; the one that loses the race restarts.
+    restart: on-failure
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=CampusBook;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
