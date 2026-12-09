@@ -16,7 +16,7 @@ public class ReservationRepository(CampusBookDbContext db) : IReservationReposit
     public Task<List<Reservation>> GetActiveOverlappingAsync(int resourceId, DateTime from, DateTime to) =>
         db.Reservations
             .Where(r => r.ResourceId == resourceId
-                        && r.CancelledAt == null && r.ArchivedAt == null
+                        && r.CancelledAt == null && r.ArchivedAt == null && r.Status != "Rejected"
                         && from < r.End && to > r.Start)
             .ToListAsync();
 

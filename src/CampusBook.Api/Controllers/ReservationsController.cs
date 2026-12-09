@@ -31,6 +31,22 @@ public class ReservationsController(ReservationService service) : ControllerBase
         return Created($"/api/reservations/{r.Id}", r.ToDto());
     }
 
+    [HttpPost("{id:int}/approve")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<IActionResult> Approve(int id)
+    {
+        await service.DecideAsync(id, true);
+        return NoContent();
+    }
+
+    [HttpPost("{id:int}/reject")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<IActionResult> Reject(int id)
+    {
+        await service.DecideAsync(id, false);
+        return NoContent();
+    }
+
     [HttpPost("{id:int}/cancel")]
     public async Task<IActionResult> Cancel(int id)
     {

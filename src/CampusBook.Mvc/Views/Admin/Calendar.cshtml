@@ -21,7 +21,7 @@
     var date = start.AddDays(week * 7 + day);
     <td class="@(date.Month == month.Month ? "" : "text-muted")">
     <strong>@date.Day</strong>
-    @foreach (var booking in Model.Where(b => b.CancelledAt == null && b.Start.Date <= date && b.End > date)) {
+    @foreach (var booking in Model.Where(b => b.CancelledAt == null && b.Status != "Rejected" && b.Start.Date <= date && b.End > date)) {
         <div class="small">@booking.Start.ToString("HH:mm") @booking.ResourceName</div>
     }
     </td>

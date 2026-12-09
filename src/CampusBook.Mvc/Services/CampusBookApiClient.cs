@@ -42,6 +42,8 @@ public class CampusBookApiClient(HttpClient http)
     public Task<List<ReservationDto>> GetAllReservationsAsync(bool includeArchived = false) =>
         GetAsync<List<ReservationDto>>($"api/reservations?includeArchived={includeArchived}");
     public Task<ReservationDto> CreateReservationAsync(CreateReservationRequest req) => SendAsync<ReservationDto>(HttpMethod.Post, "api/reservations", req);
+    public Task ApproveReservationAsync(int id) => SendAsync(HttpMethod.Post, $"api/reservations/{id}/approve");
+    public Task RejectReservationAsync(int id) => SendAsync(HttpMethod.Post, $"api/reservations/{id}/reject");
     public Task CancelReservationAsync(int id) => SendAsync(HttpMethod.Post, $"api/reservations/{id}/cancel");
     public Task ArchiveReservationAsync(int id) => SendAsync(HttpMethod.Post, $"api/reservations/{id}/archive");
 

@@ -28,7 +28,7 @@ public class ReservationsController(CampusBookApiClient api) : Controller
         try
         {
             await api.CreateReservationAsync(req);
-            TempData["Success"] = "Booking confirmed.";
+            TempData["Success"] = "Booking request submitted for approval.";
             return RedirectToAction(nameof(Index));
         }
         catch (ApiException ex)

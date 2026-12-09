@@ -46,12 +46,23 @@ public class ReservationService(
                 Start = start,
                 End = end,
                 Purpose = purpose,
-                CreatedAt = clock.Now
+                CreatedAt = clock.Now,
+                Status = "Pending"
             };
             await reservations.AddAsync(reservation);
             await reservations.SaveChangesAsync();
             return reservation;
         });
+    }
+
+    public async Task DecideAsync(int reservationId, bool approve)
+    {
+        var r = await reservations.GetByIdAsync(reservationId)
+            ?? throw new NotFoundException("Booking not found.");
+        if (r.Status != "Pending" || r.CancelledAt != null || r.ArchivedAt != null)
+            throw new BusinessRuleException("Only pending bookings can be approved or rejected.");
+        r.Status = approve ? "Approved" : "Rejected";
+        await reservations.SaveChangesAsync();
     }
 
     // Members can cancel only their own bookings; admins can cancel any.

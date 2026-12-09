@@ -33,7 +33,7 @@ Browser ──HTTPS──▶ CampusBook.Mvc ──HTTPS + Authorization: Bearer 
 | `src/CampusBook.Mvc` | Identity login, views, `CampusBookApiClient` (typed HttpClient that adds the JWT). Never touches booking tables directly. |
 | `tests/CampusBook.Tests` | xUnit tests (conflict rules, cancel/archive, etc.). |
 
-**Conflict rule** (`ReservationService.Overlaps`): a booking is refused if the resource already has an *active* booking where `newStart < existingEnd && newEnd > existingStart`. Back-to-back is allowed; cancelled/archived bookings don't count.
+**Conflict rule** (`ReservationService.Overlaps`): a booking is refused if the resource already has an *active* booking where `newStart < existingEnd && newEnd > existingStart`. Back-to-back is allowed; cancelled, rejected and archived bookings do not count. New requests are pending until an admin approves or rejects them. Pending requests hold their slot until a decision is made. Members can cancel their own bookings; admins can cancel any booking. A cancelled booking cannot be cancelled again.
 
 **Nothing is deleted:** retired resources/categories get an `EndDate`; bookings get `CancelledAt` / `ArchivedAt`.
 
@@ -69,7 +69,7 @@ Seeded logins (password = your `Seed:DefaultPassword`):
 | admin@campusbook.test | Admin |
 | member1@campusbook.test, member2@…, member3@… | Member |
 
-Seed data: buildings A and B, 8 rooms, 10 equipment items, sample bookings on Dec 8–9 (including back-to-back ones on A-101 and a cancelled one).
+Seed data: buildings A and B, 8 rooms, 12 equipment items, sample bookings on Dec 8–9 (including back-to-back ones on A-101 and a cancelled one).
 
 ### Testing the API alone in Swagger
 
